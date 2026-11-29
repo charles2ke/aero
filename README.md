@@ -52,7 +52,8 @@ by tests.
   ISA below 32 km, and results below 20 km match the previous model to
   within floating-point rounding.
 - **Air viscosity and altitude conversions.** `dynamic_viscosity()` and
-  `kinematic_viscosity()` use Sutherland's law (pass the result to
+  `kinematic_viscosity()` use Sutherland's law (pass only the result of
+  `dynamic_viscosity()` to
   `aerodynamics.reynolds_number()`), and `geopotential_altitude()` and
   `geometric_altitude()` convert to and from height above sea level.
 - **Hohmann transfers.** `orbital.hohmann_delta_v()` returns both burns of
