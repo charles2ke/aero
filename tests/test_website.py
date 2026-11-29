@@ -40,6 +40,17 @@ def build_expected_neo_lookup_snippet(asteroid_id):
     return f'neo_lookup(asteroid_id="{asteroid_id}")'
 
 
+SUPERSCRIPTS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+
+
+def scientific(value):
+    """Format a value like the calculators do, e.g. ``1.789 × 10⁻⁵``."""
+    mantissa, exponent = f"{value:.3e}".split("e")
+    if int(exponent) == 0:
+        return mantissa
+    return f"{mantissa}\u00a0×\u00a010{str(int(exponent)).translate(SUPERSCRIPTS)}"
+
+
 @pytest.fixture(scope="module")
 def page():
     with sync_playwright() as playwright:
@@ -82,10 +93,29 @@ def test_atmosphere_calculator_matches_library(page):
     assert f"{atmosphere.speed_of_sound(5000):.2f} m/s" in text
 
 
-def test_atmosphere_calculator_reports_out_of_range_altitude(page):
-    page.fill("#alt", "25000")
+def test_atmosphere_calculator_reaches_the_mesosphere(page):
+    from aero import atmosphere
+
+    altitude = 80000
+    page.fill("#alt", str(altitude))
     page.dispatch_event("#alt", "input")
-    assert "20000" in page.inner_text("#atmosphere-output")
+    text = page.inner_text("#atmosphere-output")
+    assert f"{atmosphere.temperature(altitude):.2f} K" in text
+    assert f"{scientific(atmosphere.density(altitude))} kg/m" in text
+    assert f"{scientific(atmosphere.pressure(altitude))} Pa" in text
+    assert f"{scientific(atmosphere.dynamic_viscosity(altitude))} Pa·s" in text
+    assert f"{scientific(atmosphere.kinematic_viscosity(altitude))} m²/s" in text
+    assert f"{atmosphere.geometric_altitude(altitude):.1f} m" in text
+    page.fill("#alt", "5000")
+    page.dispatch_event("#alt", "input")
+
+
+def test_atmosphere_calculator_reports_out_of_range_altitude(page):
+    page.fill("#alt", "90000")
+    page.dispatch_event("#alt", "input")
+    assert "84852" in page.inner_text("#atmosphere-output")
+    page.fill("#alt", "5000")
+    page.dispatch_event("#alt", "input")
 
 
 def test_aerodynamics_calculator_matches_library(page):
@@ -121,6 +151,31 @@ def test_orbital_calculator_matches_library(page):
     assert f"{orbital.circular_orbital_velocity(orbital.EARTH_MU, radius):.1f} m/s" in text
     assert f"{orbital.orbital_period(orbital.EARTH_MU, radius) / 60:.2f} min" in text
     assert f"{orbital.escape_velocity(orbital.EARTH_MU, radius):.1f} m/s" in text
+
+
+def test_hohmann_calculator_matches_library(page):
+    from aero import orbital
+
+    page.fill("#hoh-from", "400")
+    page.fill("#hoh-to", "35786")
+    page.dispatch_event("#hoh-to", "input")
+    initial = orbital.EARTH_RADIUS + 400_000
+    final = orbital.EARTH_RADIUS + 35_786_000
+    burn1, burn2 = orbital.hohmann_delta_v(orbital.EARTH_MU, initial, final)
+    hours = orbital.hohmann_transfer_time(orbital.EARTH_MU, initial, final) / 3600
+    text = page.inner_text("#hohmann-output")
+    assert f"{burn1 + burn2:.1f} m/s" in text
+    assert f"{burn1:.1f} m/s" in text
+    assert f"{burn2:.1f} m/s" in text
+    assert f"{hours:.2f} h" in text
+
+
+def test_hohmann_calculator_reports_negative_altitude(page):
+    page.fill("#hoh-to", "-5")
+    page.dispatch_event("#hoh-to", "input")
+    assert "non-negative" in page.inner_text("#hohmann-output")
+    page.fill("#hoh-to", "35786")
+    page.dispatch_event("#hoh-to", "input")
 
 
 def test_rocketry_calculator_matches_library(page):

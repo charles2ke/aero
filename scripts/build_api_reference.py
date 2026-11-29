@@ -29,9 +29,9 @@ INDENT = "      "
 
 # (module, blurb, sprite icon) in the order they appear on the page.
 MODULES = [
-    ("atmosphere", "International Standard Atmosphere (ISA) from sea level to 20 km.", "cloud"),
+    ("atmosphere", "1976 U.S. Standard Atmosphere to 86 km, identical to the ISA below 32 km, with Sutherland viscosity.", "cloud"),
     ("aerodynamics", "Dynamic pressure, lift, drag, Mach and Reynolds numbers.", "wing"),
-    ("orbital", "Two-body orbital velocity, period and escape velocity.", "orbit"),
+    ("orbital", "Two-body orbital velocity, period, escape velocity and Hohmann transfers.", "orbit"),
     ("rocketry", "Rocket equation, propellant sizing, thrust and staging.", "rocket"),
     ("navigation", "Great-circle distance, bearings and waypoints.", "compass"),
     ("nasa", "NASA Open APIs, APOD, EONET, the Image Library, TechPort and the Exoplanet Archive.", "planet"),
@@ -40,8 +40,14 @@ MODULES = [
     ("isro", "ISRO catalogues, Launch Library 2 launches and NavIC elements.", "globe"),
 ]
 
-# Status badges for entries whose upstream service changed recently.
+# Status badges for new entries and entries whose upstream service changed recently.
 TAGS = {
+    "atmosphere.dynamic_viscosity": ("new", "New"),
+    "atmosphere.kinematic_viscosity": ("new", "New"),
+    "atmosphere.geopotential_altitude": ("new", "New"),
+    "atmosphere.geometric_altitude": ("new", "New"),
+    "orbital.hohmann_delta_v": ("new", "New"),
+    "orbital.hohmann_transfer_time": ("new", "New"),
     "nasa.apod": ("updated", "Updated"),
     "nasa.mars_rover_photos": ("deprecated", "Deprecated"),
     "nasa.eonet_events": ("new", "New"),

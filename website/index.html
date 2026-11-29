@@ -56,9 +56,9 @@
       "url": "https://charles2ke.github.io/aero/",
       "codeRepository": "https://github.com/charles2ke/aero",
       "programmingLanguage": "Python",
-      "runtimePlatform": "Python 3.8+",
+      "runtimePlatform": "Python 3.11+",
       "license": "https://opensource.org/licenses/MIT",
-      "dateModified": "2026-11-12",
+      "dateModified": "2026-11-29",
       "keywords": "aerospace engineering, Python, standard atmosphere, aerodynamics, orbital mechanics, rocketry, great-circle navigation, NASA API, ESA, ISS, ISRO",
       "isPartOf": { "@id": "https://charles2ke.github.io/aero/#website" }
     }
@@ -221,10 +221,10 @@
         <kbd data-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
       <dl class="hero-stats">
-        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">5</dd></div>
+        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">6</dd></div>
         <div class="stat"><dt>Data clients</dt><dd data-stat="clients">4</dd></div>
         <div class="stat"><dt>Explorer endpoints</dt><dd data-stat="endpoints">31</dd></div>
-        <div class="stat"><dt>API entries</dt><dd data-stat="functions">65</dd></div>
+        <div class="stat"><dt>API entries</dt><dd data-stat="functions">71</dd></div>
       </dl>
     </div>
 
@@ -458,9 +458,9 @@
     </div>
     <div class="cards">
       <article class="card module-card spotlight" id="module-atmosphere">
-        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span><span class="card-count" data-count-for="atmosphere">4 functions</span></div>
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span><span class="card-count" data-count-for="atmosphere">8 functions</span></div>
         <h3><code>aero.atmosphere</code></h3>
-        <p class="card-desc">International Standard Atmosphere: temperature, pressure, density and speed of sound up to 20 km.</p>
+        <p class="card-desc">Standard atmosphere to 86 km: temperature, pressure, density, speed of sound, Sutherland viscosity and geopotential altitude conversions.</p>
         <p class="card-actions"><a class="try-link" href="#atmosphere-form">Try it<span class="sr-only"> with aero.atmosphere</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-atmosphere"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.atmosphere</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-aerodynamics">
@@ -470,9 +470,9 @@
         <p class="card-actions"><a class="try-link" href="#aero-form">Try it<span class="sr-only"> with aero.aerodynamics</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-aerodynamics"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.aerodynamics</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-orbital">
-        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span><span class="card-count" data-count-for="orbital">4 functions</span></div>
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span><span class="card-count" data-count-for="orbital">6 functions</span></div>
         <h3><code>aero.orbital</code></h3>
-        <p class="card-desc">Vis-viva and circular orbital velocity, orbital period and escape velocity.</p>
+        <p class="card-desc">Vis-viva and circular orbital velocity, orbital period, escape velocity and Hohmann transfers.</p>
         <p class="card-actions"><a class="try-link" href="#orbital-form">Try it<span class="sr-only"> with aero.orbital</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-orbital"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.orbital</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-rocketry">
@@ -528,10 +528,10 @@
           <div><h3 id="atmosphere-form-heading">Standard atmosphere</h3><p class="calc-module"><code>aero.atmosphere</code></p></div>
         </div>
         <div class="fields">
-          <label for="alt">Altitude (m, 0–20000)
-            <input type="number" id="alt" value="5000" min="0" max="20000" step="100">
+          <label for="alt">Geopotential altitude (m, 0–84852)
+            <input type="number" id="alt" value="5000" min="0" max="84852" step="100">
           </label>
-          <input type="range" class="slider" data-sync="alt" min="0" max="20000" step="100" value="5000" aria-label="Altitude slider, 0 to 20000 m">
+          <input type="range" class="slider" data-sync="alt" min="0" max="84852" step="100" value="5000" aria-label="Altitude slider, 0 to 84852 m">
         </div>
         <output id="atmosphere-output" class="output" role="status" aria-label="Standard atmosphere results"></output>
       </form>
@@ -543,7 +543,7 @@
         </div>
         <div class="fields fields-grid">
           <label for="aero-alt">Altitude (m)
-            <input type="number" id="aero-alt" value="0" min="0" max="20000" step="100">
+            <input type="number" id="aero-alt" value="0" min="0" max="84852" step="100">
           </label>
           <label for="aero-v">True airspeed (m/s)
             <input type="number" id="aero-v" value="120" min="0" step="1">
@@ -573,6 +573,22 @@
           <input type="range" class="slider" data-sync="orb-alt" min="0" max="2000" step="10" value="400" aria-label="Orbit altitude slider, 0 to 2000 km">
         </div>
         <output id="orbital-output" class="output" role="status" aria-label="Circular orbit results"></output>
+      </form>
+
+      <form class="calculator spotlight" id="hohmann-form" data-module="orbital" novalidate aria-labelledby="hohmann-form-heading">
+        <div class="calc-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span>
+          <div><h3 id="hohmann-form-heading">Hohmann transfer</h3><p class="calc-module"><code>aero.orbital</code></p></div>
+        </div>
+        <div class="fields fields-grid">
+          <label for="hoh-from">Initial altitude (km)
+            <input type="number" id="hoh-from" value="400" min="0" step="10">
+          </label>
+          <label for="hoh-to">Target altitude (km)
+            <input type="number" id="hoh-to" value="35786" min="0" step="10">
+          </label>
+        </div>
+        <output id="hohmann-output" class="output" role="status" aria-label="Hohmann transfer results"></output>
       </form>
 
       <form class="calculator spotlight" id="rocketry-form" data-module="rocketry" novalidate aria-labelledby="rocketry-form-heading">
@@ -870,26 +886,42 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <div class="api-module-head">
           <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span>
           <h3 id="api-atmosphere-heading"><code>aero.atmosphere</code></h3>
-          <p class="api-blurb">International Standard Atmosphere (ISA) from sea level to 20 km.</p>
+          <p class="api-blurb">1976 U.S. Standard Atmosphere to 86 km, identical to the ISA below 32 km, with Sutherland viscosity.</p>
         </div>
         <details class="api-details">
-          <summary><span class="api-count">4 functions</span><span class="sr-only"> in aero.atmosphere</span></summary>
+          <summary><span class="api-count">8 functions</span><span class="sr-only"> in aero.atmosphere</span></summary>
           <dl class="api-list">
             <div class="api-entry" id="api-atmosphere-temperature">
               <dt><code><span class="api-name">temperature</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA temperature (K) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard temperature (K) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-pressure">
               <dt><code><span class="api-name">pressure</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA pressure (Pa) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard pressure (Pa) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-density">
               <dt><code><span class="api-name">density</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA density (kg/m^3) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard density (kg/m^3) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-speed_of_sound">
               <dt><code><span class="api-name">speed_of_sound</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the local speed of sound (m/s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-dynamic_viscosity">
+              <dt><code><span class="api-name">dynamic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the dynamic viscosity of air (Pa*s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-kinematic_viscosity">
+              <dt><code><span class="api-name">kinematic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the kinematic viscosity of air (m^2/s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-geopotential_altitude">
+              <dt><code><span class="api-name">geopotential_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the geopotential altitude (m) of a geometric altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-geometric_altitude">
+              <dt><code><span class="api-name">geometric_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the geometric altitude (m) of a geopotential altitude (m).</dd>
             </div>
           </dl>
         </details>
@@ -934,10 +966,10 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <div class="api-module-head">
           <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span>
           <h3 id="api-orbital-heading"><code>aero.orbital</code></h3>
-          <p class="api-blurb">Two-body orbital velocity, period and escape velocity.</p>
+          <p class="api-blurb">Two-body orbital velocity, period, escape velocity and Hohmann transfers.</p>
         </div>
         <details class="api-details">
-          <summary><span class="api-count">4 functions</span><span class="sr-only"> in aero.orbital</span></summary>
+          <summary><span class="api-count">6 functions</span><span class="sr-only"> in aero.orbital</span></summary>
           <dl class="api-list">
             <div class="api-entry" id="api-orbital-orbital_velocity">
               <dt><code><span class="api-name">orbital_velocity</span>(mu: float, radius: float, semi_major_axis: float) -&gt; float</code></dt>
@@ -954,6 +986,14 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
             <div class="api-entry" id="api-orbital-escape_velocity">
               <dt><code><span class="api-name">escape_velocity</span>(mu: float, radius: float) -&gt; float</code></dt>
               <dd>Return the escape velocity (m/s) at a given radius (m).</dd>
+            </div>
+            <div class="api-entry" id="api-orbital-hohmann_delta_v">
+              <dt><code><span class="api-name">hohmann_delta_v</span>(mu: float, initial_radius: float, final_radius: float) -&gt; Tuple[float, float]</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the two burns (m/s) of a Hohmann transfer between circular orbits.</dd>
+            </div>
+            <div class="api-entry" id="api-orbital-hohmann_transfer_time">
+              <dt><code><span class="api-name">hohmann_transfer_time</span>(mu: float, initial_radius: float, final_radius: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the coast time (s) of a Hohmann transfer between circular orbits.</dd>
             </div>
           </dl>
         </details>
@@ -1246,7 +1286,7 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
     <div class="section-head">
       <p class="kicker">Get started</p>
       <h2 id="install-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg>Install &amp; use</h2>
-      <p class="section-intro">aero needs Python 3.8 or newer and <code>requests</code>. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project.</p>
+      <p class="section-intro">aero needs Python 3.11 or newer and <code>requests</code> 2.33 or newer. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project.</p>
     </div>
     <ol class="steps" role="list">
       <li class="step">

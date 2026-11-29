@@ -1,7 +1,7 @@
 # aero
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![Website](https://img.shields.io/badge/website-charles2ke.github.io%2Faero-5cc8ff.svg)](https://charles2ke.github.io/aero/)
 [![Deploy website to GitHub Pages](https://github.com/charles2ke/aero/actions/workflows/pages.yml/badge.svg)](https://github.com/charles2ke/aero/actions/workflows/pages.yml)
 
@@ -44,8 +44,33 @@ by tests.
 
 ## What's new
 
+### 29 November 2026
+
+- **Standard atmosphere to 86 km.** `aero.atmosphere` now covers all seven
+  layers of the 1976 U.S. Standard Atmosphere, up to 84,852 m geopotential
+  altitude (86 km above sea level) instead of 20 km. It is identical to the
+  ISA below 32 km, and results below 20 km match the previous model to
+  within floating-point rounding.
+- **Air viscosity and altitude conversions.** `dynamic_viscosity()` and
+  `kinematic_viscosity()` use Sutherland's law (pass the result to
+  `aerodynamics.reynolds_number()`), and `geopotential_altitude()` and
+  `geometric_altitude()` convert to and from height above sea level.
+- **Hohmann transfers.** `orbital.hohmann_delta_v()` returns both burns of
+  a transfer between coplanar circular orbits, and
+  `orbital.hohmann_transfer_time()` returns its coast time.
+- **Website calculators.** The standard-atmosphere calculator now reaches
+  84,852 m and shows viscosity and geometric altitude. A new Hohmann
+  transfer calculator sits next to the circular-orbit one.
+- **Python 3.11 or newer.** Python 3.8, 3.9 and 3.10 have reached end of
+  life. `requests` must now be 2.33 or newer: the previous minimum, 2.31,
+  is affected by CVE-2024-35195, CVE-2024-47081 and CVE-2026-25645. The
+  package declares its MIT licence as an SPDX expression (PEP 639), so
+  building it needs setuptools 77 or newer.
+
+### 12 November 2026
+
 The data-service clients were checked against each provider's own
-documentation and source repositories on 12 November 2026.
+documentation and source repositories.
 
 - **NASA APOD moved.** NASA Science now serves the Astronomy Picture of the
   Day at `science.nasa.gov/wp-json/wp/v2/apod-basic` without an API key,
@@ -80,10 +105,10 @@ documentation and source repositories on 12 November 2026.
 
 ## Installation
 
-Python 3.8 or newer is required. The only runtime dependency is
-[`requests`](https://pypi.org/project/requests/), used by the data-service
-clients. Install straight from GitHub — the `aero` name on PyPI belongs to
-an unrelated project:
+Python 3.11 or newer is required. The only runtime dependency is
+[`requests`](https://pypi.org/project/requests/) 2.33 or newer, used by the
+data-service clients. Install straight from GitHub — the `aero` name on
+PyPI belongs to an unrelated project:
 
 ```bash
 pip install git+https://github.com/charles2ke/aero.git
@@ -105,12 +130,22 @@ from aero import atmosphere, aerodynamics, navigation, orbital, rocketry
 # Standard atmosphere at 5000 m altitude
 rho = atmosphere.density(5000)
 a = atmosphere.speed_of_sound(5000)
+mu = atmosphere.dynamic_viscosity(5000)
 
-# Lift produced by a wing
+# Lift produced by a wing, and the Reynolds number of its 1.5 m chord
 L = aerodynamics.lift(rho=rho, velocity=120.0, area=16.2, cl=0.4)
+Re = aerodynamics.reynolds_number(rho, velocity=120.0, length=1.5, dynamic_viscosity=mu)
+
+# The thin air near the top of the model, 86 km above sea level
+rho_86km = atmosphere.density(atmosphere.geopotential_altitude(86_000))
 
 # Circular low Earth orbit velocity at 400 km altitude
 v = orbital.circular_orbital_velocity(orbital.EARTH_MU, orbital.EARTH_RADIUS + 400_000)
+
+# Hohmann transfer from that orbit up to geostationary altitude
+leo, geo = orbital.EARTH_RADIUS + 400_000, orbital.EARTH_RADIUS + 35_786_000
+burn1, burn2 = orbital.hohmann_delta_v(orbital.EARTH_MU, leo, geo)
+coast = orbital.hohmann_transfer_time(orbital.EARTH_MU, leo, geo)  # seconds
 
 # Ideal delta-v of a stage with a 300 s specific impulse engine
 ve = rocketry.exhaust_velocity(300.0)
@@ -131,9 +166,9 @@ route = navigation.shortest_path(40.6413, -73.7781, 51.4700, -0.4543, segments=8
 
 | Module | What it provides |
 | --- | --- |
-| `aero.atmosphere` | International Standard Atmosphere (ISA) model: `temperature`, `pressure`, `density`, `speed_of_sound`, valid up to 20 km. |
+| `aero.atmosphere` | 1976 U.S. Standard Atmosphere, identical to the ISA below 32 km: `temperature`, `pressure`, `density`, `speed_of_sound`, `dynamic_viscosity` and `kinematic_viscosity` up to 84,852 m geopotential altitude (86 km), plus `geopotential_altitude` and `geometric_altitude` conversions. |
 | `aero.aerodynamics` | `dynamic_pressure`, `lift`, `drag`, `lift_to_drag_ratio`, `mach_number`, `reynolds_number`. |
-| `aero.orbital` | `orbital_velocity` (vis-viva), `circular_orbital_velocity`, `orbital_period`, `escape_velocity`, plus `EARTH_MU` and `EARTH_RADIUS`. |
+| `aero.orbital` | `orbital_velocity` (vis-viva), `circular_orbital_velocity`, `orbital_period`, `escape_velocity`, Hohmann transfers (`hohmann_delta_v`, `hohmann_transfer_time`), plus `EARTH_MU` and `EARTH_RADIUS`. |
 | `aero.rocketry` | Tsiolkovsky rocket equation (`delta_v`), `mass_ratio`, `propellant_mass`, `specific_impulse`/`exhaust_velocity`, `thrust`, `mass_flow_rate`, `burn_time`, `thrust_to_weight_ratio`, and multi-stage budgets (`stage_delta_v`, `total_delta_v`). |
 | `aero.navigation` | Great-circle navigation over a spherical Earth: `central_angle`, `great_circle_distance`, `initial_bearing`, `final_bearing`, `destination_point`, `intermediate_point`, `shortest_path`. |
 
@@ -153,8 +188,9 @@ takes a token); every other service is read-only and needs no account.
 
 - All calculations use **SI units**: metres, seconds, kilograms, kelvin,
   pascals, newtons.
-- Altitudes are geopotential altitudes above mean sea level; the ISA model
-  is defined up to 20 km.
+- Altitudes are geopotential altitudes above mean sea level; the standard
+  atmosphere is defined up to 84,852 m (86 km above sea level). Convert a
+  height above sea level with `atmosphere.geopotential_altitude()`.
 - Latitudes and longitudes are in **degrees** (latitude in `[-90, 90]`,
   longitude in `[-180, 360]`); bearings are degrees clockwise from true
   north in `[0, 360)`.
