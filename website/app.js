@@ -636,7 +636,8 @@
     apod: "https://github.com/nasa/api-docs/blob/gh-pages/assets/files/apod/APOD-APIs-and-RSS-info.pdf",
     images: "https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf",
     eonet: "https://eonet.gsfc.nasa.gov/docs/v3",
-    techport: "https://techport.nasa.gov/help/articles/api",
+    donki: "https://ccmc.gsfc.nasa.gov/DONKI/api/",
+    techport: "https://techport.nasa.gov/help/api",
     exoplanets: "https://exoplanetarchive.ipac.caltech.edu/docs/program_interfaces.html",
     marsPhotos: "https://github.com/corincerami/mars-photo-api",
     copernicus: "https://documentation.dataspace.copernicus.eu/APIs/OData.html",
@@ -748,11 +749,13 @@
         snippet: function (value) {
           return "nasa.NASAClient().donki_notifications(notification_type=" + pyStr(value) + ")";
         },
-        url: "https://api.nasa.gov/DONKI/notifications",
-        query: { api_key: "DEMO_KEY" },
+        url: "https://ccmc.gsfc.nasa.gov/DONKI-API/get/notifications",
         param: { label: "Notification type", value: "all", query: "type" },
-        tags: ["key", "agency"],
-        docs: DOCS.nasa
+        tags: ["changed", "nokey", "agency"],
+        note:
+          "NASA's Community Coordinated Modeling Center made this the official DONKI API " +
+          "address on 30 September 2026. It needs no API key.",
+        docs: DOCS.donki
       },
       {
         label: "epic_natural_images() — EPIC full-disc Earth images",
@@ -864,7 +867,9 @@
           query: "QUERY"
         },
         tags: ["nokey", "agency"],
-        note: "Gaia DR4 is scheduled for 2 December 2026; until then gaiadr3 is the current release.",
+        note:
+          "ESA closed the Gaia Archive on 25 November 2026 to prepare for DR4, so expect requests " +
+          "to fail until it reopens on 2 December 2026 at 12:00 CET.",
         docs: DOCS.gaia
       },
       {

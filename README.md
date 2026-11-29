@@ -61,6 +61,19 @@ by tests.
 - **Website calculators.** The standard-atmosphere calculator now reaches
   84,852 m and shows viscosity and geometric altitude. A new Hohmann
   transfer calculator sits next to the circular-orbit one.
+- **NASA DONKI moved.** NASA's Community Coordinated Modeling Center made
+  `ccmc.gsfc.nasa.gov/DONKI-API` the official DONKI API on 30 September
+  2026, and `api.nasa.gov/DONKI` requests have been reported to redirect to
+  a news page. `NASAClient.donki_notifications()` now calls CCMC directly,
+  without an API key; its parameters are unchanged.
+- **ESA Gaia Archive closed until DR4.** ESA closed the Gaia Archive on
+  25 November 2026 to prepare for Gaia DR4, which it publishes when the
+  archive reopens on 2 December 2026 at 12:00 CET. Expect `gaia_query()` to
+  fail until then; it keeps defaulting to `gaiadr3.gaia_source`.
+- **Launch Library 2 User-Agent.** As The Space Devs ask, `ISROClient`
+  now identifies itself with a `User-Agent` header such as
+  `aero/0.1.0 (https://github.com/charles2ke/aero)`. Sessions you pass in
+  keep their own headers.
 - **Python 3.11 or newer.** Python 3.8, 3.9 and 3.10 have reached end of
   life. `requests` must now be 2.33 or newer: the previous minimum, 2.31,
   is affected by CVE-2024-35195, CVE-2024-47081 and CVE-2026-25645. The
@@ -176,7 +189,7 @@ route = navigation.shortest_path(40.6413, -73.7781, 51.4700, -0.4543, segments=8
 
 | Module | Client | Services covered |
 | --- | --- | --- |
-| `aero.nasa` | `NASAClient` | NASA Open APIs (NeoWs, DONKI, EPIC), APOD from NASA Science, EONET natural events, the NASA Image and Video Library, TechPort, the Exoplanet Archive and the archival InSight Mars weather feed. Mars Rover Photos is deprecated. |
+| `aero.nasa` | `NASAClient` | NASA Open APIs (NeoWs, EPIC), APOD from NASA Science, DONKI space weather from NASA CCMC, EONET natural events, the NASA Image and Video Library, TechPort, the Exoplanet Archive and the archival InSight Mars weather feed. Mars Rover Photos is deprecated. |
 | `aero.esa` | `ESAClient` | Copernicus Data Space Ecosystem (Sentinel products), Gaia Archive (DR3), NEOCC near-Earth object risk list and TAP service. The ESA Data Discovery Portal methods are deprecated. |
 | `aero.iss` | `ISSClient` | "Where the ISS at?" (state vectors, propagated positions, TLEs), CelesTrak elements for the ISS and the `stations` group, and Open Notify (people in space, basic ISS position; HTTP only). |
 | `aero.isro` | `ISROClient` | Community ISRO API (spacecraft, launchers, customer satellites, centres), ISRO launch records from Launch Library 2.3.0, CelesTrak elements for ISRO spacecraft including NavIC (IRNSS). |
@@ -222,7 +235,7 @@ client.apod()                                  # latest APOD (NASA Science, no k
 client.apod(start_date="2026-11-01")           # every entry from 1 Nov to today
 client.neo_feed(start_date="2026-11-01", end_date="2026-11-07")
 client.neo_lookup("2000433")                   # 433 Eros
-client.donki_notifications(start_date="2026-11-01")
+client.donki_notifications(start_date="2026-11-01", end_date="2026-11-28")  # NASA CCMC, no key
 client.epic_natural_images()
 client.eonet_events(limit=5)                   # EONET natural events, no key
 client.image_search(query="Artemis", media_type="image")  # no key
@@ -306,7 +319,9 @@ client.navic_elements()                  # CelesTrak: NavIC (IRNSS) constellatio
 The ISRO catalogue endpoints come from
 [isro/api](https://github.com/isro/api), a community project rather than an
 official ISRO service. Launch Library 2 allows up to 15 anonymous calls per
-hour per IP address.
+hour per IP address. As The Space Devs ask, the client's own session sends
+a descriptive `User-Agent` header (`isro.USER_AGENT`); a session you pass
+in is used as is.
 
 ## Error handling
 

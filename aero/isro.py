@@ -12,7 +12,9 @@ spacecraft:
 - **Launch Library 2** — ISRO launch records (past and upcoming) and agency
   metadata, via version 2.3.0 of The Space Devs' API at
   https://ll.thespacedevs.com/2.3.0/. Anonymous access is limited to 15
-  requests per hour per IP address.
+  requests per hour per IP address. The Space Devs ask clients to send a
+  descriptive ``User-Agent``, so the client's own session sends
+  :data:`USER_AGENT`.
 - **CelesTrak** — orbital elements for ISRO-operated spacecraft, including
   the NavIC (IRNSS) navigation constellation, via
   https://celestrak.org/NORAD/elements/gp.php.
@@ -26,6 +28,8 @@ from __future__ import annotations
 from typing import Any, Optional
 
 import requests
+
+from . import __version__
 
 #: Base URL for the community ISRO API (spacecraft, launchers, centres).
 ISRO_API_BASE_URL = "https://isro.vercel.app/api"
@@ -42,6 +46,10 @@ CELESTRAK_GP_URL = "https://celestrak.org/NORAD/elements/gp.php"
 #: Default HTTP request timeout, in seconds.
 DEFAULT_TIMEOUT = 30
 
+#: ``User-Agent`` header sent by sessions the client creates, in the
+#: ``<AppName>/<Version> (<website>)`` form that The Space Devs recommend.
+USER_AGENT = f"aero/{__version__} (https://github.com/charles2ke/aero)"
+
 
 class ISROAPIError(RuntimeError):
     """Raised when an ISRO data service request fails or errors out."""
@@ -54,7 +62,8 @@ class ISROClient:
     ----------
     session:
         Optional :class:`requests.Session` to use for HTTP requests. A new
-        session is created if not provided.
+        session sending :data:`USER_AGENT` is created if not provided; a
+        session you pass in is used as is.
     timeout:
         Request timeout, in seconds.
     """
@@ -64,7 +73,10 @@ class ISROClient:
         session: Optional[requests.Session] = None,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
-        self.session = session or requests.Session()
+        if session is None:
+            session = requests.Session()
+            session.headers["User-Agent"] = USER_AGENT
+        self.session = session
         self.timeout = timeout
 
     # -- internal helpers -------------------------------------------------

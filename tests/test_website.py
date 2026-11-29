@@ -307,6 +307,18 @@ def test_explorer_updates_url_when_endpoint_changes(page):
     page.select_option("#iss-explorer .explorer-endpoint", index=0)
 
 
+def test_donki_explorer_calls_ccmc_without_api_key(page):
+    from aero import nasa
+
+    page.select_option(
+        "#nasa-endpoint", label="donki_notifications() — DONKI space weather notifications"
+    )
+    url = page.inner_text("#nasa-explorer .explorer-url")
+    assert url.startswith(f"{nasa.DONKI_API_BASE_URL}/notifications?")
+    assert "api_key" not in url
+    page.select_option("#nasa-endpoint", index=0)
+
+
 def iss_astros_label(page):
     options = page.locator("#iss-explorer .explorer-endpoint option")
     for index in range(options.count()):

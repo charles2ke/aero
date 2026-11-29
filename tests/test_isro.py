@@ -8,7 +8,7 @@ from unittest.mock import MagicMock
 import pytest
 import requests
 
-from aero import isro
+from aero import __version__, isro
 
 
 def _mock_response(json_data=None, status_code=200, ok=True, text=""):
@@ -18,6 +18,24 @@ def _mock_response(json_data=None, status_code=200, ok=True, text=""):
     resp.ok = ok
     resp.text = text
     return resp
+
+
+def test_own_session_sends_descriptive_user_agent():
+    client = isro.ISROClient()
+
+    assert client.session.headers["User-Agent"] == (
+        f"aero/{__version__} (https://github.com/charles2ke/aero)"
+    )
+
+
+def test_injected_session_keeps_its_user_agent():
+    session = requests.Session()
+    session.headers["User-Agent"] = "my-app/2.0"
+
+    client = isro.ISROClient(session=session)
+
+    assert client.session is session
+    assert session.headers["User-Agent"] == "my-app/2.0"
 
 
 def test_spacecrafts():
