@@ -44,3 +44,42 @@ def test_non_positive_radius_raises(radius):
         orbital.circular_orbital_velocity(orbital.EARTH_MU, radius)
     with pytest.raises(ValueError):
         orbital.escape_velocity(orbital.EARTH_MU, radius)
+
+
+def test_hohmann_transfer_to_geostationary_altitude():
+    # 400 km to 35,786 km altitude above a 6,371 km mean Earth radius.
+    initial, final = 6771000.0, 42157000.0
+    burn1, burn2 = orbital.hohmann_delta_v(orbital.EARTH_MU, initial, final)
+    assert burn1 == pytest.approx(2399, abs=1)
+    assert burn2 == pytest.approx(1457, abs=1)
+
+
+def test_hohmann_transfer_time_is_half_the_transfer_orbit():
+    seconds = orbital.hohmann_transfer_time(orbital.EARTH_MU, 6571000.0, 42157000.0)
+    assert seconds == pytest.approx(18923.6, abs=0.1)
+
+
+def test_hohmann_lowering_an_orbit_reverses_the_burns():
+    low, high = orbital.EARTH_RADIUS + 400000.0, 42164000.0
+    raise_burns = orbital.hohmann_delta_v(orbital.EARTH_MU, low, high)
+    lower_burns = orbital.hohmann_delta_v(orbital.EARTH_MU, high, low)
+    assert lower_burns == pytest.approx(raise_burns[::-1])
+    assert all(burn > 0 for burn in lower_burns)
+
+
+def test_hohmann_between_equal_orbits_needs_no_burns():
+    radius = orbital.EARTH_RADIUS + 400000.0
+    assert orbital.hohmann_delta_v(orbital.EARTH_MU, radius, radius) == pytest.approx(
+        (0.0, 0.0), abs=1e-9
+    )
+
+
+@pytest.mark.parametrize(
+    "mu, initial, final",
+    [(0, 7e6, 4e7), (orbital.EARTH_MU, 0, 4e7), (orbital.EARTH_MU, 7e6, -1)],
+)
+def test_hohmann_rejects_invalid_inputs(mu, initial, final):
+    with pytest.raises(ValueError):
+        orbital.hohmann_delta_v(mu, initial, final)
+    with pytest.raises(ValueError):
+        orbital.hohmann_transfer_time(mu, initial, final)

@@ -1,5 +1,7 @@
 """aero: a small library of common aerospace engineering calculations."""
 
+__version__ = "0.1.0"
+
 from . import (
     aerodynamics,
     atmosphere,
@@ -11,8 +13,6 @@ from . import (
     orbital,
     rocketry,
 )
-
-__version__ = "0.1.0"
 
 __all__ = [
     "aerodynamics",

@@ -56,9 +56,9 @@
       "url": "https://charles2ke.github.io/aero/",
       "codeRepository": "https://github.com/charles2ke/aero",
       "programmingLanguage": "Python",
-      "runtimePlatform": "Python 3.8+",
+      "runtimePlatform": "Python 3.11+",
       "license": "https://opensource.org/licenses/MIT",
-      "dateModified": "2026-11-12",
+      "dateModified": "2026-11-29",
       "keywords": "aerospace engineering, Python, standard atmosphere, aerodynamics, orbital mechanics, rocketry, great-circle navigation, NASA API, ESA, ISS, ISRO",
       "isPartOf": { "@id": "https://charles2ke.github.io/aero/#website" }
     }
@@ -207,7 +207,7 @@
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Sources reviewed <time datetime="2026-11-12">12 November 2026</time></p>
+      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Sources reviewed <time datetime="2026-11-29">29 November 2026</time></p>
       <h1 id="hero-title">aero</h1>
       <p class="tagline">Aerospace engineering in Python — from sea-level air to low Earth orbit, with live NASA, ESA, ISS and ISRO data one call away.</p>
       <div class="hero-actions">
@@ -221,10 +221,10 @@
         <kbd data-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
       <dl class="hero-stats">
-        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">5</dd></div>
+        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">6</dd></div>
         <div class="stat"><dt>Data clients</dt><dd data-stat="clients">4</dd></div>
         <div class="stat"><dt>Explorer endpoints</dt><dd data-stat="endpoints">31</dd></div>
-        <div class="stat"><dt>API entries</dt><dd data-stat="functions">65</dd></div>
+        <div class="stat"><dt>API entries</dt><dd data-stat="functions">71</dd></div>
       </dl>
     </div>
 
@@ -309,7 +309,7 @@
     <div class="section-head">
       <p class="kicker">What changed</p>
       <h2 id="updates-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-spark"></use></svg>Latest from the agencies</h2>
-      <p class="section-intro">Space-data services move, retire and change format. These are the changes aero now follows, reviewed against each provider's documentation or source repository on 12 November 2026.</p>
+      <p class="section-intro">Space-data services move, retire and change format. These are the changes aero now follows, reviewed against each provider's documentation or source repository on 29 November 2026.</p>
     </div>
     <ol class="updates" role="list">
       <li class="card update is-featured spotlight" id="update-gaia-dr4" data-kind="upcoming">
@@ -320,9 +320,10 @@
           <span class="countdown" data-countdown="2026-12-02"></span>
         </div>
         <h3>Gaia Data Release 4 arrives on 2 December 2026</h3>
-        <p>ESA has scheduled Gaia DR4 for 2 December 2026. Until its tables appear in the Gaia Archive, <code>gaia_query()</code> keeps defaulting to <code>gaiadr3.gaia_source</code>; pass your own ADQL to query DR4 once it is live.</p>
+        <p>ESA publishes Gaia DR4 on 2 December 2026 at 12:00 CET. To prepare for it, ESA closed the Gaia Archive on 25 November, so expect <code>gaia_query()</code> to fail until the archive reopens. <code>gaia_query()</code> keeps defaulting to <code>gaiadr3.gaia_source</code>; pass your own ADQL to query DR4 once it is live.</p>
         <p class="source-links">
           <a class="chip" href="https://www.cosmos.esa.int/web/gaia/data-release-4" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>ESA: Gaia DR4</a>
+          <a class="chip" href="https://www.cosmos.esa.int/web/gaia/bulletin-archive" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>ESA: archive closure notice</a>
           <a class="chip" href="https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Gaia Archive access</a>
         </p>
       </li>
@@ -338,6 +339,19 @@
         <p class="source-links">
           <a class="chip" href="https://github.com/nasa/api-docs/blob/gh-pages/assets/files/apod/APOD-APIs-and-RSS-info.pdf" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>NASA: APOD migration notice</a>
           <a class="chip" href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>api.nasa.gov</a>
+        </p>
+      </li>
+      <li class="card update spotlight" id="update-donki" data-kind="changed">
+        <div class="update-meta">
+          <span class="tag tag-changed">Changed</span>
+          <span class="tag tag-agency">NASA</span>
+          <time datetime="2026-09-30">30 Sep 2026</time>
+        </div>
+        <h3>DONKI space weather moved to NASA CCMC</h3>
+        <p>NASA's Community Coordinated Modeling Center made <code>ccmc.gsfc.nasa.gov/DONKI-API</code> the official DONKI API on 30 September 2026, and <code>api.nasa.gov/DONKI</code> requests have been reported to redirect to a news page. <code>donki_notifications()</code> now calls CCMC directly, without an API key; its parameters are unchanged.</p>
+        <p class="source-links">
+          <a class="chip" href="https://ccmc.gsfc.nasa.gov/news/major-updates/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>CCMC: DONKI move</a>
+          <a class="chip" href="https://ccmc.gsfc.nasa.gov/DONKI/api/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>DONKI API reference</a>
         </p>
       </li>
       <li class="card update spotlight" id="update-catalog-99999" data-kind="heads-up">
@@ -373,7 +387,7 @@
         <h3>TechPort's API moved to techport.nasa.gov</h3>
         <p><code>techport_projects()</code> and <code>techport_project()</code> now call <code>techport.nasa.gov/api</code>. Project listings require <code>updated_since</code>; set <code>TECHPORT_API_TOKEN</code> or pass <code>techport_token</code> to send a bearer token.</p>
         <p class="source-links">
-          <a class="chip" href="https://techport.nasa.gov/help/articles/api" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>TechPort API help</a>
+          <a class="chip" href="https://techport.nasa.gov/help/api" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>TechPort API help</a>
         </p>
       </li>
       <li class="card update spotlight" id="update-new-clients" data-kind="new">
@@ -396,7 +410,7 @@
           <time datetime="2024-08-10">Aug 2024</time>
         </div>
         <h3>ISRO launches now use Launch Library 2.3.0</h3>
-        <p><code>launches()</code> and <code>agency()</code> call version 2.3.0 and its <code>/launches/previous/</code> and <code>/launches/upcoming/</code> routes. Anonymous access is limited to 15 requests per hour per IP address.</p>
+        <p><code>launches()</code> and <code>agency()</code> call version 2.3.0 and its <code>/launches/previous/</code> and <code>/launches/upcoming/</code> routes. Anonymous access is limited to 15 requests per hour per IP address. As The Space Devs ask, the Python client identifies itself with a descriptive <code>User-Agent</code> header.</p>
         <p class="source-links">
           <a class="chip" href="https://github.com/TheSpaceDevs/Tutorials/blob/main/announcements/LL_230_changelog.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>2.3.0 changelog</a>
           <a class="chip" href="https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_LL2.md" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>LL2 FAQ</a>
@@ -458,9 +472,9 @@
     </div>
     <div class="cards">
       <article class="card module-card spotlight" id="module-atmosphere">
-        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span><span class="card-count" data-count-for="atmosphere">4 functions</span></div>
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span><span class="card-count" data-count-for="atmosphere">8 functions</span></div>
         <h3><code>aero.atmosphere</code></h3>
-        <p class="card-desc">International Standard Atmosphere: temperature, pressure, density and speed of sound up to 20 km.</p>
+        <p class="card-desc">Standard atmosphere to 86 km: temperature, pressure, density, speed of sound, Sutherland viscosity and geopotential altitude conversions.</p>
         <p class="card-actions"><a class="try-link" href="#atmosphere-form">Try it<span class="sr-only"> with aero.atmosphere</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-atmosphere"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.atmosphere</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-aerodynamics">
@@ -470,9 +484,9 @@
         <p class="card-actions"><a class="try-link" href="#aero-form">Try it<span class="sr-only"> with aero.aerodynamics</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-aerodynamics"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.aerodynamics</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-orbital">
-        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span><span class="card-count" data-count-for="orbital">4 functions</span></div>
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span><span class="card-count" data-count-for="orbital">6 functions</span></div>
         <h3><code>aero.orbital</code></h3>
-        <p class="card-desc">Vis-viva and circular orbital velocity, orbital period and escape velocity.</p>
+        <p class="card-desc">Vis-viva and circular orbital velocity, orbital period, escape velocity and Hohmann transfers.</p>
         <p class="card-actions"><a class="try-link" href="#orbital-form">Try it<span class="sr-only"> with aero.orbital</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-orbital"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.orbital</span></a></p>
       </article>
       <article class="card module-card spotlight" id="module-rocketry">
@@ -528,10 +542,10 @@
           <div><h3 id="atmosphere-form-heading">Standard atmosphere</h3><p class="calc-module"><code>aero.atmosphere</code></p></div>
         </div>
         <div class="fields">
-          <label for="alt">Altitude (m, 0–20000)
-            <input type="number" id="alt" value="5000" min="0" max="20000" step="100">
+          <label for="alt">Geopotential altitude (m, 0–84852)
+            <input type="number" id="alt" value="5000" min="0" max="84852" step="100">
           </label>
-          <input type="range" class="slider" data-sync="alt" min="0" max="20000" step="100" value="5000" aria-label="Altitude slider, 0 to 20000 m">
+          <input type="range" class="slider" data-sync="alt" min="0" max="84852" step="100" value="5000" aria-label="Altitude slider, 0 to 84852 m">
         </div>
         <output id="atmosphere-output" class="output" role="status" aria-label="Standard atmosphere results"></output>
       </form>
@@ -543,7 +557,7 @@
         </div>
         <div class="fields fields-grid">
           <label for="aero-alt">Altitude (m)
-            <input type="number" id="aero-alt" value="0" min="0" max="20000" step="100">
+            <input type="number" id="aero-alt" value="0" min="0" max="84852" step="100">
           </label>
           <label for="aero-v">True airspeed (m/s)
             <input type="number" id="aero-v" value="120" min="0" step="1">
@@ -573,6 +587,22 @@
           <input type="range" class="slider" data-sync="orb-alt" min="0" max="2000" step="10" value="400" aria-label="Orbit altitude slider, 0 to 2000 km">
         </div>
         <output id="orbital-output" class="output" role="status" aria-label="Circular orbit results"></output>
+      </form>
+
+      <form class="calculator spotlight" id="hohmann-form" data-module="orbital" novalidate aria-labelledby="hohmann-form-heading">
+        <div class="calc-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span>
+          <div><h3 id="hohmann-form-heading">Hohmann transfer</h3><p class="calc-module"><code>aero.orbital</code></p></div>
+        </div>
+        <div class="fields fields-grid">
+          <label for="hoh-from">Initial altitude (km)
+            <input type="number" id="hoh-from" value="400" min="0" step="10">
+          </label>
+          <label for="hoh-to">Target altitude (km)
+            <input type="number" id="hoh-to" value="35786" min="0" step="10">
+          </label>
+        </div>
+        <output id="hohmann-output" class="output" role="status" aria-label="Hohmann transfer results"></output>
       </form>
 
       <form class="calculator spotlight" id="rocketry-form" data-module="rocketry" novalidate aria-labelledby="rocketry-form-heading">
@@ -752,8 +782,13 @@
         <ul class="source-list" role="list">
           <li class="source-item">
             <a class="source-link" href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>api.nasa.gov</code><span class="sr-only"> documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
-            <p>NeoWs, DONKI, EPIC and InSight. Uses <code>DEMO_KEY</code> unless you set <code>NASA_API_KEY</code>.</p>
+            <p>NeoWs, EPIC and InSight. Uses <code>DEMO_KEY</code> unless you set <code>NASA_API_KEY</code>.</p>
             <p class="source-tags"><span class="tag tag-key">API key</span><span class="tag tag-archival">InSight archival</span></p>
+          </li>
+          <li class="source-item">
+            <a class="source-link" href="https://ccmc.gsfc.nasa.gov/DONKI/api/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>ccmc.gsfc.nasa.gov</code><span class="sr-only"> DONKI API reference</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <p>DONKI space weather notifications, served from <code>/DONKI-API/get/notifications</code>.</p>
+            <p class="source-tags"><span class="tag tag-nokey">No key</span><span class="tag tag-updated">Updated</span></p>
           </li>
           <li class="source-item">
             <a class="source-link" href="https://github.com/nasa/api-docs/blob/gh-pages/assets/files/apod/APOD-APIs-and-RSS-info.pdf" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>science.nasa.gov</code><span class="sr-only"> APOD documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
@@ -771,7 +806,7 @@
             <p class="source-tags"><span class="tag tag-nokey">No key</span><span class="tag tag-new">New</span></p>
           </li>
           <li class="source-item">
-            <a class="source-link" href="https://techport.nasa.gov/help/articles/api" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>techport.nasa.gov</code><span class="sr-only"> documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <a class="source-link" href="https://techport.nasa.gov/help/api" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>techport.nasa.gov</code><span class="sr-only"> documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
             <p>TechPort technology projects. Sends <code>TECHPORT_API_TOKEN</code> as a bearer token when set.</p>
             <p class="source-tags"><span class="tag tag-token">Token optional</span><span class="tag tag-updated">Updated</span></p>
           </li>
@@ -792,7 +827,7 @@
           </li>
           <li class="source-item">
             <a class="source-link" href="https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>gea.esac.esa.int</code><span class="sr-only"> documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
-            <p>Gaia Archive TAP. DR3 is the latest release until DR4 on 2 December 2026.</p>
+            <p>Gaia Archive TAP. Closed from 25 November 2026 until DR4 is published on 2 December 2026 at 12:00 CET.</p>
             <p class="source-tags"><span class="tag tag-nokey">No key</span><span class="tag tag-upcoming">DR4 soon</span></p>
           </li>
           <li class="source-item">
@@ -870,26 +905,42 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <div class="api-module-head">
           <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-cloud"></use></svg></span>
           <h3 id="api-atmosphere-heading"><code>aero.atmosphere</code></h3>
-          <p class="api-blurb">International Standard Atmosphere (ISA) from sea level to 20 km.</p>
+          <p class="api-blurb">1976 U.S. Standard Atmosphere to 86 km, identical to the ISA below 32 km, with Sutherland viscosity.</p>
         </div>
         <details class="api-details">
-          <summary><span class="api-count">4 functions</span><span class="sr-only"> in aero.atmosphere</span></summary>
+          <summary><span class="api-count">8 functions</span><span class="sr-only"> in aero.atmosphere</span></summary>
           <dl class="api-list">
             <div class="api-entry" id="api-atmosphere-temperature">
               <dt><code><span class="api-name">temperature</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA temperature (K) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard temperature (K) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-pressure">
               <dt><code><span class="api-name">pressure</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA pressure (Pa) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard pressure (Pa) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-density">
               <dt><code><span class="api-name">density</span>(altitude: float) -&gt; float</code></dt>
-              <dd>Return the ISA density (kg/m^3) at the given geopotential altitude (m).</dd>
+              <dd>Return the standard density (kg/m^3) at the given geopotential altitude (m).</dd>
             </div>
             <div class="api-entry" id="api-atmosphere-speed_of_sound">
               <dt><code><span class="api-name">speed_of_sound</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the local speed of sound (m/s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-dynamic_viscosity">
+              <dt><code><span class="api-name">dynamic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the dynamic viscosity of air (Pa*s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-kinematic_viscosity">
+              <dt><code><span class="api-name">kinematic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the kinematic viscosity of air (m^2/s) at the given altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-geopotential_altitude">
+              <dt><code><span class="api-name">geopotential_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the geopotential altitude (m) of a geometric altitude (m).</dd>
+            </div>
+            <div class="api-entry" id="api-atmosphere-geometric_altitude">
+              <dt><code><span class="api-name">geometric_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the geometric altitude (m) of a geopotential altitude (m).</dd>
             </div>
           </dl>
         </details>
@@ -934,10 +985,10 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <div class="api-module-head">
           <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-orbit"></use></svg></span>
           <h3 id="api-orbital-heading"><code>aero.orbital</code></h3>
-          <p class="api-blurb">Two-body orbital velocity, period and escape velocity.</p>
+          <p class="api-blurb">Two-body orbital velocity, period, escape velocity and Hohmann transfers.</p>
         </div>
         <details class="api-details">
-          <summary><span class="api-count">4 functions</span><span class="sr-only"> in aero.orbital</span></summary>
+          <summary><span class="api-count">6 functions</span><span class="sr-only"> in aero.orbital</span></summary>
           <dl class="api-list">
             <div class="api-entry" id="api-orbital-orbital_velocity">
               <dt><code><span class="api-name">orbital_velocity</span>(mu: float, radius: float, semi_major_axis: float) -&gt; float</code></dt>
@@ -954,6 +1005,14 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
             <div class="api-entry" id="api-orbital-escape_velocity">
               <dt><code><span class="api-name">escape_velocity</span>(mu: float, radius: float) -&gt; float</code></dt>
               <dd>Return the escape velocity (m/s) at a given radius (m).</dd>
+            </div>
+            <div class="api-entry" id="api-orbital-hohmann_delta_v">
+              <dt><code><span class="api-name">hohmann_delta_v</span>(mu: float, initial_radius: float, final_radius: float) -&gt; Tuple[float, float]</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the two burns (m/s) of a Hohmann transfer between circular orbits.</dd>
+            </div>
+            <div class="api-entry" id="api-orbital-hohmann_transfer_time">
+              <dt><code><span class="api-name">hohmann_transfer_time</span>(mu: float, initial_radius: float, final_radius: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
+              <dd>Return the coast time (s) of a Hohmann transfer between circular orbits.</dd>
             </div>
           </dl>
         </details>
@@ -1058,7 +1117,7 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <div class="api-module-head">
           <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-planet"></use></svg></span>
           <h3 id="api-nasa-heading"><code>aero.nasa</code></h3>
-          <p class="api-blurb">NASA Open APIs, APOD, EONET, the Image Library, TechPort and the Exoplanet Archive.</p>
+          <p class="api-blurb">NASA Open APIs, APOD, DONKI space weather, EONET, the Image Library, TechPort and the Exoplanet Archive.</p>
           <p class="api-client"><code>NASAClient(api_key: Optional[str] = None, session: Optional[requests.Session] = None, timeout: float = 30, techport_token: Optional[str] = None)</code> raises <code>NASAAPIError</code></p>
         </div>
         <details class="api-details">
@@ -1081,8 +1140,8 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
               <dd>Return details for a specific near-Earth object by its NASA JPL ID.</dd>
             </div>
             <div class="api-entry" id="api-nasa-donki_notifications">
-              <dt><code><span class="api-name">donki_notifications</span>(start_date: Optional[str] = None, end_date: Optional[str] = None, notification_type: str = &#x27;all&#x27;) -&gt; Any</code></dt>
-              <dd>Return DONKI space weather notifications.</dd>
+              <dt><code><span class="api-name">donki_notifications</span>(start_date: Optional[str] = None, end_date: Optional[str] = None, notification_type: str = &#x27;all&#x27;) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
+              <dd>Return DONKI space weather notifications from NASA CCMC.</dd>
             </div>
             <div class="api-entry" id="api-nasa-epic_natural_images">
               <dt><code><span class="api-name">epic_natural_images</span>(date: Optional[str] = None) -&gt; Any</code></dt>
@@ -1246,7 +1305,7 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
     <div class="section-head">
       <p class="kicker">Get started</p>
       <h2 id="install-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg>Install &amp; use</h2>
-      <p class="section-intro">aero needs Python 3.8 or newer and <code>requests</code>. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project.</p>
+      <p class="section-intro">aero needs Python 3.11 or newer and <code>requests</code> 2.33 or newer. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project.</p>
     </div>
     <ol class="steps" role="list">
       <li class="step">
@@ -1292,7 +1351,7 @@ playwright install chromium</code></pre>
     <div class="footer-brand">
       <p class="footer-title"><span class="brand-mark"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-rocket"></use></svg></span>aero</p>
       <p>Aerospace engineering calculations and space-agency data clients for Python. Released under the MIT License.</p>
-      <p class="footer-meta">Sources reviewed <time datetime="2026-11-12">12 Nov 2026</time></p>
+      <p class="footer-meta">Sources reviewed <time datetime="2026-11-29">29 Nov 2026</time></p>
     </div>
     <ul class="footer-links" role="list">
       <li><a class="chip" href="https://github.com/charles2ke/aero" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>GitHub</a></li>

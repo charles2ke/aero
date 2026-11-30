@@ -146,18 +146,21 @@ def test_neo_lookup():
     assert args[0] == f"{nasa.NASA_API_BASE_URL}/neo/rest/v1/neo/3542519"
 
 
-def test_donki_notifications():
+def test_donki_notifications_uses_ccmc_without_api_key():
     session = MagicMock()
     session.get.return_value = _mock_response([{"messageType": "FLR"}])
     client = nasa.NASAClient(api_key="test-key", session=session)
 
-    result = client.donki_notifications(start_date="2024-01-01")
+    result = client.donki_notifications(start_date="2024-01-01", end_date="2024-01-07")
 
     assert result == [{"messageType": "FLR"}]
     args, kwargs = session.get.call_args
-    assert args[0] == f"{nasa.NASA_API_BASE_URL}/DONKI/notifications"
-    assert kwargs["params"]["startDate"] == "2024-01-01"
-    assert kwargs["params"]["type"] == "all"
+    assert args[0] == "https://ccmc.gsfc.nasa.gov/DONKI-API/get/notifications"
+    assert kwargs["params"] == {
+        "type": "all",
+        "startDate": "2024-01-01",
+        "endDate": "2024-01-07",
+    }
 
 
 def test_epic_natural_images_with_date():

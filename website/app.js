@@ -22,49 +22,103 @@
   var G0 = 9.80665;
   var R = 287.05287;
   var GAMMA = 1.4;
-  var TROPOPAUSE_ALTITUDE = 11000.0;
-  var TROPOPAUSE_TEMPERATURE = 216.65;
-  var LAPSE_RATE_TROPOSPHERE = -0.0065;
-  var STRATOSPHERE_LIMIT_ALTITUDE = 20000.0;
+  var EFFECTIVE_EARTH_RADIUS = 6356766.0;
+  var SUTHERLAND_BETA = 1.458e-6;
+  var SUTHERLAND_CONSTANT = 110.4;
+  // 86 km above sea level, about 84,852 m geopotential altitude.
+  var MAX_ALTITUDE = (EFFECTIVE_EARTH_RADIUS * 86000) / (EFFECTIVE_EARTH_RADIUS + 86000);
+  // [base geopotential altitude (m), lapse rate (K/m)] of each layer.
+  var LAYERS = [
+    [0, -0.0065],
+    [11000, 0],
+    [20000, 0.001],
+    [32000, 0.0028],
+    [47000, 0],
+    [51000, -0.0028],
+    [71000, -0.002]
+  ];
 
   // aero.orbital constants.
   var EARTH_MU = 3.986004418e14;
   var EARTH_RADIUS = 6378137.0;
 
-  function temperature(altitude) {
-    if (altitude < 0) throw new RangeError("altitude must be non-negative");
-    if (altitude <= TROPOPAUSE_ALTITUDE) {
-      return T0 + LAPSE_RATE_TROPOSPHERE * altitude;
+  // Returns [temperature, pressure] at an altitude inside a layer.
+  function withinLayer(layer, baseTemperature, basePressure, altitude) {
+    var lapse = layer[1];
+    if (lapse === 0) {
+      return [
+        baseTemperature,
+        basePressure * Math.exp((-G0 * (altitude - layer[0])) / (R * baseTemperature))
+      ];
     }
-    if (altitude <= STRATOSPHERE_LIMIT_ALTITUDE) return TROPOPAUSE_TEMPERATURE;
-    throw new RangeError("altitude must be <= 20000 m for this model");
+    var temp = baseTemperature + lapse * (altitude - layer[0]);
+    return [temp, basePressure * Math.pow(temp / baseTemperature, -G0 / (lapse * R))];
+  }
+
+  // [temperature, pressure] at the base of each layer, integrated up from sea level.
+  var LAYER_BASES = (function () {
+    var bases = [];
+    var state = [T0, P0];
+    LAYERS.forEach(function (layer, index) {
+      bases.push(state);
+      var top = index + 1 < LAYERS.length ? LAYERS[index + 1][0] : MAX_ALTITUDE;
+      state = withinLayer(layer, state[0], state[1], top);
+    });
+    return bases;
+  })();
+
+  function atmosphereState(altitude) {
+    if (altitude < 0) throw new RangeError("altitude must be non-negative");
+    if (!(altitude <= MAX_ALTITUDE)) {
+      throw new RangeError("altitude must be <= 84852 m for this model");
+    }
+    var index = LAYERS.length - 1;
+    while (altitude < LAYERS[index][0]) index -= 1;
+    return withinLayer(LAYERS[index], LAYER_BASES[index][0], LAYER_BASES[index][1], altitude);
+  }
+
+  function temperature(altitude) {
+    return atmosphereState(altitude)[0];
   }
 
   function pressure(altitude) {
-    if (altitude < 0) throw new RangeError("altitude must be non-negative");
-    if (altitude <= TROPOPAUSE_ALTITUDE) {
-      var exponent = -G0 / (LAPSE_RATE_TROPOSPHERE * R);
-      return P0 * Math.pow(temperature(altitude) / T0, exponent);
-    }
-    if (altitude <= STRATOSPHERE_LIMIT_ALTITUDE) {
-      var p11 = pressure(TROPOPAUSE_ALTITUDE);
-      return p11 * Math.exp(
-        (-G0 * (altitude - TROPOPAUSE_ALTITUDE)) / (R * TROPOPAUSE_TEMPERATURE)
-      );
-    }
-    throw new RangeError("altitude must be <= 20000 m for this model");
+    return atmosphereState(altitude)[1];
   }
 
   function density(altitude) {
-    return pressure(altitude) / (R * temperature(altitude));
+    var state = atmosphereState(altitude);
+    return state[1] / (R * state[0]);
   }
 
   function speedOfSound(altitude) {
     return Math.sqrt(GAMMA * R * temperature(altitude));
   }
 
+  function dynamicViscosity(altitude) {
+    var temp = temperature(altitude);
+    return (SUTHERLAND_BETA * Math.pow(temp, 1.5)) / (temp + SUTHERLAND_CONSTANT);
+  }
+
+  function kinematicViscosity(altitude) {
+    return dynamicViscosity(altitude) / density(altitude);
+  }
+
+  function geometricAltitude(altitude) {
+    if (!(altitude < EFFECTIVE_EARTH_RADIUS)) {
+      throw new RangeError("altitude must be less than EFFECTIVE_EARTH_RADIUS");
+    }
+    return (EFFECTIVE_EARTH_RADIUS * altitude) / (EFFECTIVE_EARTH_RADIUS - altitude);
+  }
+
   function dynamicPressure(rho, velocity) {
     return 0.5 * rho * velocity * velocity;
+  }
+
+  function orbitalVelocity(mu, radius, semiMajorAxis) {
+    if (radius <= 0 || semiMajorAxis <= 0) {
+      throw new RangeError("radius and semi_major_axis must be positive");
+    }
+    return Math.sqrt(mu * (2 / radius - 1 / semiMajorAxis));
   }
 
   function circularOrbitalVelocity(mu, radius) {
@@ -80,6 +134,31 @@
   function escapeVelocity(mu, radius) {
     if (radius <= 0) throw new RangeError("radius must be positive");
     return Math.sqrt((2 * mu) / radius);
+  }
+
+  function validateTransfer(initialRadius, finalRadius) {
+    if (initialRadius <= 0 || finalRadius <= 0) {
+      throw new RangeError("initial_radius and final_radius must be positive");
+    }
+  }
+
+  // Returns the [departure, arrival] burn magnitudes of a Hohmann transfer.
+  function hohmannDeltaV(mu, initialRadius, finalRadius) {
+    validateTransfer(initialRadius, finalRadius);
+    var transferAxis = (initialRadius + finalRadius) / 2;
+    return [
+      Math.abs(
+        orbitalVelocity(mu, initialRadius, transferAxis) - circularOrbitalVelocity(mu, initialRadius)
+      ),
+      Math.abs(
+        circularOrbitalVelocity(mu, finalRadius) - orbitalVelocity(mu, finalRadius, transferAxis)
+      )
+    ];
+  }
+
+  function hohmannTransferTime(mu, initialRadius, finalRadius) {
+    validateTransfer(initialRadius, finalRadius);
+    return orbitalPeriod(mu, (initialRadius + finalRadius) / 2) / 2;
   }
 
   // aero.rocketry constants.
@@ -197,6 +276,28 @@
     return Number(value).toFixed(digits === undefined ? 3 : digits);
   }
 
+  var SUPERSCRIPTS = {
+    "-": "\u207b", "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3",
+    "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079"
+  };
+
+  // Four significant figures in scientific notation, such as 1.789 × 10⁻⁵, joined
+  // with no-break spaces so the power of ten never wraps onto its own line.
+  function formatScientific(value) {
+    var parts = Number(value).toExponential(3).split("e");
+    var exponent = Number(parts[1]);
+    if (exponent === 0) return parts[0];
+    return parts[0] + "\u00a0\u00d7\u00a010" + String(exponent).replace(/[-0-9]/g, function (character) {
+      return SUPERSCRIPTS[character];
+    });
+  }
+
+  // Fixed decimals, or scientific notation once fewer than three significant figures would show.
+  function formatAdaptive(value, digits) {
+    if (value === 0 || Math.abs(value) >= Math.pow(10, 2 - digits)) return format(value, digits);
+    return formatScientific(value);
+  }
+
   function readNumber(id) {
     var element = document.getElementById(id);
     var value = parseFloat(element.value);
@@ -271,10 +372,13 @@
     render("atmosphere-output", function () {
       var h = readNumber("alt");
       return [
-        { label: "Density", value: format(density(h), 4), unit: "kg/m³" },
+        { label: "Density", value: formatAdaptive(density(h), 4), unit: "kg/m³" },
         { label: "Temperature", value: format(temperature(h), 2), unit: "K" },
-        { label: "Pressure", value: format(pressure(h), 1), unit: "Pa" },
-        { label: "Speed of sound", value: format(speedOfSound(h), 2), unit: "m/s" }
+        { label: "Pressure", value: formatAdaptive(pressure(h), 1), unit: "Pa" },
+        { label: "Speed of sound", value: format(speedOfSound(h), 2), unit: "m/s" },
+        { label: "Dynamic viscosity", value: formatScientific(dynamicViscosity(h)), unit: "Pa·s" },
+        { label: "Kinematic viscosity", value: formatScientific(kinematicViscosity(h)), unit: "m²/s" },
+        { label: "Geometric altitude", value: format(geometricAltitude(h), 1), unit: "m" }
       ];
     });
   }
@@ -316,6 +420,24 @@
         { label: "Orbital radius", value: format(radius / 1000, 1), unit: "km" },
         { label: "Period", value: format(period / 60, 2), unit: "min" },
         { label: "Escape velocity", value: format(escapeVelocity(EARTH_MU, radius), 1), unit: "m/s" }
+      ];
+    });
+  }
+
+  function updateHohmann() {
+    render("hohmann-output", function () {
+      var from = readNumber("hoh-from");
+      var to = readNumber("hoh-to");
+      if (from < 0 || to < 0) throw new RangeError("altitude must be non-negative");
+      var initialRadius = EARTH_RADIUS + from * 1000;
+      var finalRadius = EARTH_RADIUS + to * 1000;
+      var burns = hohmannDeltaV(EARTH_MU, initialRadius, finalRadius);
+      var time = hohmannTransferTime(EARTH_MU, initialRadius, finalRadius);
+      return [
+        { label: "Total delta-v", value: format(burns[0] + burns[1], 1), unit: "m/s" },
+        { label: "First burn", value: format(burns[0], 1), unit: "m/s" },
+        { label: "Second burn", value: format(burns[1], 1), unit: "m/s" },
+        { label: "Transfer time", value: format(time / 3600, 2), unit: "h" }
       ];
     });
   }
@@ -401,6 +523,7 @@
   bind("atmosphere-form", updateAtmosphere);
   bind("aero-form", updateAerodynamics);
   bind("orbital-form", updateOrbital);
+  bind("hohmann-form", updateHohmann);
   bind("rocketry-form", updateRocketry);
   bind("navigation-form", updateNavigation);
 
@@ -513,7 +636,8 @@
     apod: "https://github.com/nasa/api-docs/blob/gh-pages/assets/files/apod/APOD-APIs-and-RSS-info.pdf",
     images: "https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf",
     eonet: "https://eonet.gsfc.nasa.gov/docs/v3",
-    techport: "https://techport.nasa.gov/help/articles/api",
+    donki: "https://ccmc.gsfc.nasa.gov/DONKI/api/",
+    techport: "https://techport.nasa.gov/help/api",
     exoplanets: "https://exoplanetarchive.ipac.caltech.edu/docs/program_interfaces.html",
     marsPhotos: "https://github.com/corincerami/mars-photo-api",
     copernicus: "https://documentation.dataspace.copernicus.eu/APIs/OData.html",
@@ -625,11 +749,13 @@
         snippet: function (value) {
           return "nasa.NASAClient().donki_notifications(notification_type=" + pyStr(value) + ")";
         },
-        url: "https://api.nasa.gov/DONKI/notifications",
-        query: { api_key: "DEMO_KEY" },
+        url: "https://ccmc.gsfc.nasa.gov/DONKI-API/get/notifications",
         param: { label: "Notification type", value: "all", query: "type" },
-        tags: ["key", "agency"],
-        docs: DOCS.nasa
+        tags: ["changed", "nokey", "agency"],
+        note:
+          "NASA's Community Coordinated Modeling Center made this the official DONKI API " +
+          "address on 30 September 2026. It needs no API key.",
+        docs: DOCS.donki
       },
       {
         label: "epic_natural_images() — EPIC full-disc Earth images",
@@ -741,7 +867,9 @@
           query: "QUERY"
         },
         tags: ["nokey", "agency"],
-        note: "Gaia DR4 is scheduled for 2 December 2026; until then gaiadr3 is the current release.",
+        note:
+          "ESA closed the Gaia Archive on 25 November 2026 to prepare for DR4, so expect requests " +
+          "to fail until it reopens on 2 December 2026 at 12:00 CET.",
         docs: DOCS.gaia
       },
       {

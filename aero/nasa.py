@@ -12,7 +12,10 @@ Supported programs:
   migrated APOD there in September 2026 and takes the legacy
   ``api.nasa.gov/planetary/apod`` service offline on 1 December 2026.
 - **NeoWs** — Near Earth Object Web Service (asteroid tracking)
-- **DONKI** — Space Weather Database Of Notifications, Knowledge, Information
+- **DONKI** — Space Weather Database Of Notifications, Knowledge,
+  Information, served by NASA's Community Coordinated Modeling Center at
+  https://ccmc.gsfc.nasa.gov/DONKI-API (no API key). CCMC made this the
+  official DONKI API on 30 September 2026.
 - **EPIC** — Earth Polychromatic Imaging Camera
 - **EONET** — Earth Observatory Natural Event Tracker (no API key)
 - **NASA Image and Video Library** — search images.nasa.gov (no API key)
@@ -46,6 +49,10 @@ NASA_API_BASE_URL = "https://api.nasa.gov"
 
 #: URL for NASA Science's Astronomy Picture of the Day (APOD) API.
 NASA_APOD_API_URL = "https://science.nasa.gov/wp-json/wp/v2/apod-basic"
+
+#: Base URL for the DONKI space weather API of NASA's Community Coordinated
+#: Modeling Center (CCMC).
+DONKI_API_BASE_URL = "https://ccmc.gsfc.nasa.gov/DONKI-API/get"
 
 #: Base URL for the NASA Image and Video Library API (images.nasa.gov).
 NASA_IMAGE_LIBRARY_BASE_URL = "https://images-api.nasa.gov"
@@ -245,7 +252,7 @@ class NASAClient:
         """Return details for a specific near-Earth object by its NASA JPL ID."""
         return self._get(f"{NASA_API_BASE_URL}/neo/rest/v1/neo/{asteroid_id}")
 
-    # -- DONKI (space weather) -----------------------------------------
+    # -- DONKI (space weather, NASA CCMC, no API key) ------------------
 
     def donki_notifications(
         self,
@@ -253,13 +260,17 @@ class NASAClient:
         end_date: Optional[str] = None,
         notification_type: str = "all",
     ) -> Any:
-        """Return DONKI space weather notifications."""
+        """Return DONKI space weather notifications from NASA CCMC.
+
+        Dates are ``YYYY-MM-DD`` strings (UTC). The request goes to CCMC's
+        DONKI API without the api.nasa.gov key.
+        """
         params: dict = {"type": notification_type}
         if start_date is not None:
             params["startDate"] = start_date
         if end_date is not None:
             params["endDate"] = end_date
-        return self._get(f"{NASA_API_BASE_URL}/DONKI/notifications", params)
+        return self._request(f"{DONKI_API_BASE_URL}/notifications", params)
 
     # -- EPIC (Earth Polychromatic Imaging Camera) ---------------------
 
