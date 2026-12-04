@@ -362,6 +362,7 @@ class SatelliteTools:
         self.client = client if client is not None else SatelliteClient()
         self.cache_ttl = cache_ttl
         self._cache: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+        self._search_cache: Dict[Tuple[str, str], Tuple[float, List[Dict[str, Any]]]] = {}
         self._in_flight: Dict[int, Future[Dict[str, Any]]] = {}
         self._lock = threading.Lock()
 
@@ -449,16 +450,38 @@ class SatelliteTools:
             raise ValueError("query must not be empty")
         limit = _count(limit, "limit", 100)
         if text.isdecimal():
-            found = self.client.elements(norad_id=int(text))
+            selector = ("norad_id", str(int(text)))
+            selector_args = {"norad_id": int(text)}
         elif _INTDES.match(text.upper()):
-            found = self.client.elements(intdes=text.upper())
+            selector = ("intdes", text.upper())
+            selector_args = {"intdes": text.upper()}
         else:
-            found = self.client.elements(name=text)
-        records = _records(found, "CelesTrak")
-        for record in records[:limit]:
-            norad_id = _integer(record.get("NORAD_CAT_ID"))
-            if norad_id is not None:
-                self._remember(norad_id, _gp_entry(record))
+            selector = ("name", text.casefold())
+            selector_args = {"name": text}
+        with self._lock:
+            cached = self._search_cache.get(selector)
+            if cached is not None and _time.monotonic() - cached[0] < self.cache_ttl:
+                records = cached[1]
+            else:
+                records = None
+                if selector[0] == "norad_id":
+                    element_cache = self._cache.get(int(selector[1]))
+                    if (
+                        element_cache is not None
+                        and _time.monotonic() - element_cache[0] < self.cache_ttl
+                        and element_cache[1].get("source") == "CelesTrak"
+                        and isinstance(element_cache[1].get("elements"), dict)
+                    ):
+                        records = [element_cache[1]["elements"]]
+        if records is None:
+            records = _records(self.client.elements(**selector_args), "CelesTrak")
+        with self._lock:
+            cached_at = _time.monotonic()
+            self._search_cache[selector] = (cached_at, records)
+            for record in records:
+                norad_id = _integer(record.get("NORAD_CAT_ID"))
+                if norad_id is not None:
+                    self._cache[norad_id] = (cached_at, _gp_entry(record))
         notes = []
         if not records:
             notes.append(

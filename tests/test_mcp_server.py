@@ -195,6 +195,46 @@ def test_search_limits_results_and_explains_empty_ones():
     assert "SatNOGS" in empty["notes"][0]
 
 
+def test_search_caches_complete_results_by_normalized_selector():
+    client = _client()
+    client.elements.return_value = [
+        {**ISS_OMM, "NORAD_CAT_ID": number} for number in (1, 2, 3)
+    ]
+    tools = mcp_server.SatelliteTools(client)
+
+    limited = tools.search_satellites(" ISS ", limit=1)
+    complete = tools.search_satellites("iss", limit=3)
+
+    client.elements.assert_called_once_with(name="ISS")
+    assert limited["count"] == 3 and len(limited["satellites"]) == 1
+    assert complete["count"] == 3 and len(complete["satellites"]) == 3
+
+
+def test_search_caches_empty_results():
+    client = _client()
+    client.elements.return_value = []
+    tools = mcp_server.SatelliteTools(client)
+
+    first = tools.search_satellites("NO SUCH SATELLITE")
+    client.elements.return_value = [ISS_OMM]
+    second = tools.search_satellites("NO SUCH SATELLITE")
+
+    client.elements.assert_called_once_with(name="NO SUCH SATELLITE")
+    assert first["count"] == second["count"] == 0
+
+
+def test_numeric_search_reuses_cached_celestrak_elements():
+    client = _client()
+    tools = mcp_server.SatelliteTools(client)
+
+    tools.search_satellites("ISS")
+    numeric = tools.search_satellites("025544")
+
+    client.elements.assert_called_once_with(name="ISS")
+    assert numeric["count"] == 1
+    assert numeric["satellites"][0]["norad_id"] == 25544
+
+
 @needs_sgp4
 def test_found_elements_are_reused():
     client = _client()
@@ -247,7 +287,7 @@ def test_concurrent_element_lookups_share_a_fetch():
             assert client.elements.call_count == 1
         finally:
             release_fetch.set()
-        assert first.result(timeout=2)["elements"] == second.result(timeout=2)["elements"]
+        assert first.result(timeout=2)[1]["elements"] == second.result(timeout=2)[1]["elements"]
 
     assert client.elements.call_count == 1
 
