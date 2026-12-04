@@ -276,6 +276,36 @@
     return Number(value).toFixed(digits === undefined ? 3 : digits);
   }
 
+  // aero.tracking radio constants and functions.
+  var SPEED_OF_LIGHT = 299792458.0;
+
+  function validateRadio(frequency, rangeRate) {
+    if (!(isFinite(frequency) && frequency > 0)) throw new RangeError("frequency must be positive");
+    if (!(isFinite(rangeRate) && Math.abs(rangeRate) < SPEED_OF_LIGHT)) {
+      throw new RangeError("range_rate must be slower than light");
+    }
+  }
+
+  function dopplerShift(frequency, rangeRate) {
+    validateRadio(frequency, rangeRate);
+    return (-frequency * rangeRate) / SPEED_OF_LIGHT;
+  }
+
+  function downlinkFrequency(frequency, rangeRate) {
+    return frequency + dopplerShift(frequency, rangeRate);
+  }
+
+  function uplinkFrequency(frequency, rangeRate) {
+    validateRadio(frequency, rangeRate);
+    return frequency / (1 - rangeRate / SPEED_OF_LIGHT);
+  }
+
+  function freeSpacePathLoss(distance, frequency) {
+    if (!(isFinite(distance) && distance > 0)) throw new RangeError("distance must be positive");
+    if (!(isFinite(frequency) && frequency > 0)) throw new RangeError("frequency must be positive");
+    return 20 * Math.log10((4 * Math.PI * distance * frequency) / SPEED_OF_LIGHT);
+  }
+
   var SUPERSCRIPTS = {
     "-": "\u207b", "0": "\u2070", "1": "\u00b9", "2": "\u00b2", "3": "\u00b3",
     "4": "\u2074", "5": "\u2075", "6": "\u2076", "7": "\u2077", "8": "\u2078", "9": "\u2079"
@@ -480,6 +510,20 @@
     });
   }
 
+  function updateRadio() {
+    render("radio-output", function () {
+      var frequency = readNumber("radio-freq") * 1e6;
+      var rangeRate = readNumber("radio-rate") * 1000;
+      var range = readNumber("radio-range") * 1000;
+      return [
+        { label: "Receive downlink on", value: format(downlinkFrequency(frequency, rangeRate) / 1e6, 6), unit: "MHz" },
+        { label: "Doppler shift", value: format(dopplerShift(frequency, rangeRate) / 1000, 3), unit: "kHz" },
+        { label: "Transmit uplink on", value: format(uplinkFrequency(frequency, rangeRate) / 1e6, 6), unit: "MHz" },
+        { label: "Free-space path loss", value: format(freeSpacePathLoss(range, frequency), 1), unit: "dB" }
+      ];
+    });
+  }
+
   // Range sliders mirror their number input in both directions. The slider's own
   // listener runs before the form's, so calculators always read the synced value.
   function setupSliders() {
@@ -526,6 +570,7 @@
   bind("hohmann-form", updateHohmann);
   bind("rocketry-form", updateRocketry);
   bind("navigation-form", updateNavigation);
+  bind("radio-form", updateRadio);
 
   // Adds a copy button to every code block so snippets can be copied in one click.
   function setupCopyButtons() {
@@ -553,7 +598,8 @@
       toolbar.appendChild(dots);
       var code = block.querySelector("code");
       var language = code && code.classList.contains("language-shell") ? "Shell"
-        : code && code.classList.contains("language-python") ? "Python" : "";
+        : code && code.classList.contains("language-python") ? "Python"
+        : code && code.classList.contains("language-json") ? "JSON" : "";
       if (language) {
         var tag = document.createElement("span");
         tag.className = "code-lang";
@@ -630,6 +676,22 @@
   var LL2_NOTE =
     "Launch Library 2 limits anonymous clients to a small hourly request quota; " +
     "an API key from The Space Devs raises it.";
+  var CELESTRAK_NOTE =
+    "CelesTrak updates its elements every two hours and asks you to download data only once " +
+    "per update. It answers clients that exceed its limits with HTTP errors and may block " +
+    "addresses that keep retrying.";
+  var SATNOGS_NOTE =
+    "Crowd-sourced by the SatNOGS community and published under the CC BY-SA 4.0 licence.";
+
+  function noradParam(query) {
+    return { label: "NORAD catalogue ID", value: "25544", query: query };
+  }
+
+  function satelliteSnippet(method, extra) {
+    return function (value) {
+      return "satellite.SatelliteClient()." + method + "(norad_id=" + pyNum(value) + (extra || "") + ")";
+    };
+  }
 
   var DOCS = {
     nasa: "https://api.nasa.gov/",
@@ -646,6 +708,9 @@
     whereTheIss: "https://wheretheiss.at/w/developer",
     openNotify: "https://github.com/open-notify/Open-Notify-API",
     celestrak: "https://celestrak.org/NORAD/documentation/gp-data-formats.php",
+    satcat: "https://celestrak.org/satcat/satcat-format.php",
+    satnogsDb: "https://docs.satnogs.org/projects/satnogs-db/en/latest/api.html",
+    satnogsNetwork: "https://docs.satnogs.org/projects/satnogs-network/en/latest/api.html",
     isroApi: "https://github.com/isro/api",
     ll2: "https://github.com/TheSpaceDevs/Tutorials/blob/main/faqs/faq_LL2.md"
   };
@@ -1044,6 +1109,91 @@
         tags: ["nokey"],
         docs: DOCS.celestrak
       }
+    ],
+    satellite: [
+      {
+        label: "elements() — current orbital elements (OMM) by catalogue number",
+        snippet: satelliteSnippet("elements"),
+        url: "https://celestrak.org/NORAD/elements/gp.php",
+        query: { FORMAT: "json" },
+        param: noradParam("CATNR"),
+        tags: ["new", "nokey", "rate"],
+        note: CELESTRAK_NOTE,
+        docs: DOCS.celestrak
+      },
+      {
+        label: "elements(name=…) — orbital elements for every matching name",
+        snippet: function (value) {
+          return "satellite.SatelliteClient().elements(name=" + pyStr(value) + ")";
+        },
+        url: "https://celestrak.org/NORAD/elements/gp.php",
+        query: { FORMAT: "json" },
+        param: { label: "Name contains", value: "NOAA", query: "NAME" },
+        tags: ["new", "nokey", "rate"],
+        note: CELESTRAK_NOTE,
+        docs: DOCS.celestrak
+      },
+      {
+        label: "elements(group=…) — orbital elements for a CelesTrak group",
+        snippet: function (value) {
+          return "satellite.SatelliteClient().elements(group=" + pyStr(value) + ")";
+        },
+        url: "https://celestrak.org/NORAD/elements/gp.php",
+        query: { FORMAT: "json" },
+        param: { label: "CelesTrak group", value: "amateur", query: "GROUP" },
+        tags: ["new", "nokey", "rate"],
+        note: CELESTRAK_NOTE,
+        docs: DOCS.celestrak
+      },
+      {
+        label: "satcat() — catalogue record: owner, launch, status and orbit",
+        snippet: satelliteSnippet("satcat"),
+        url: "https://celestrak.org/satcat/records.php",
+        query: { FORMAT: "json" },
+        param: noradParam("CATNR"),
+        tags: ["new", "nokey"],
+        docs: DOCS.satcat
+      },
+      {
+        label: "satnogs_satellites() — SatNOGS names, status and operator",
+        snippet: satelliteSnippet("satnogs_satellites"),
+        url: "https://db.satnogs.org/api/satellites/",
+        query: { format: "json" },
+        param: noradParam("norad_cat_id"),
+        tags: ["new", "community", "nokey"],
+        note: SATNOGS_NOTE,
+        docs: DOCS.satnogsDb
+      },
+      {
+        label: "transmitters() — radio transmitters, frequencies and modes",
+        snippet: satelliteSnippet("transmitters"),
+        url: "https://db.satnogs.org/api/transmitters/",
+        query: { format: "json" },
+        param: noradParam("satellite__norad_cat_id"),
+        tags: ["new", "community", "nokey"],
+        note: "Frequencies are in hertz. " + SATNOGS_NOTE,
+        docs: DOCS.satnogsDb
+      },
+      {
+        label: "satnogs_tle() — latest two-line elements in SatNOGS DB",
+        snippet: satelliteSnippet("satnogs_tle"),
+        url: "https://db.satnogs.org/api/tle/",
+        query: { format: "json" },
+        param: noradParam("norad_cat_id"),
+        tags: ["new", "community", "nokey"],
+        note: SATNOGS_NOTE,
+        docs: DOCS.satnogsDb
+      },
+      {
+        label: "observations() — SatNOGS ground station recordings",
+        snippet: satelliteSnippet("observations", ", status=\"good\""),
+        url: "https://network.satnogs.org/api/observations/",
+        query: { format: "json", status: "good" },
+        param: noradParam("satellite__norad_cat_id"),
+        tags: ["new", "community", "nokey"],
+        note: "Each observation links to its waterfall, audio and decoded data. " + SATNOGS_NOTE,
+        docs: DOCS.satnogsNetwork
+      }
     ]
   };
 
@@ -1236,6 +1386,12 @@
 
   each("pre.code code.language-python, pre.code code.language-shell", function (code) {
     if (!code.classList.contains("explorer-snippet")) highlightCode(code);
+  });
+
+  each("pre.code code.language-json", function (code) {
+    var source = code.textContent;
+    code.textContent = "";
+    code.appendChild(highlightJSON(source));
   });
 
   // Wraps a long call one argument per line, the way black formats Python,
@@ -1734,10 +1890,11 @@
   function setupCardCounts() {
     each("[data-count-for]", function (element) {
       var module = element.getAttribute("data-count-for");
-      var count = document.querySelectorAll("#api-" + module + " .api-entry").length;
-      if (!count) return;
-      var noun = ENDPOINTS[module] ? "method" : "function";
-      element.textContent = count + " " + noun + (count === 1 ? "" : "s");
+      var parts = ["method", "function"].map(function (kind) {
+        var count = document.querySelectorAll("#api-" + module + ' .api-entry[data-kind="' + kind + '"]').length;
+        return count ? count + " " + kind + (count === 1 ? "" : "s") : "";
+      }).filter(Boolean);
+      if (parts.length) element.textContent = parts.join(", ");
     });
   }
 
@@ -2025,9 +2182,12 @@
     each(".api-entry", function (entry) {
       var module = entry.id.split("-")[1];
       var name = textOf(entry.querySelector(".api-name"));
-      var client = textOf(document.querySelector("#api-" + module + " .api-client code")).split("(")[0];
+      var method = entry.getAttribute("data-kind") === "method";
+      var client = method
+        ? textOf(document.querySelector("#api-" + module + " .api-client code")).split("(")[0]
+        : "";
       var path = "aero." + module + (client ? "." + client : "");
-      add(client ? "Method" : "Function", 3, name, path + " \u2014 " + textOf(entry.querySelector("dd")),
+      add(method ? "Method" : "Function", 3, name, path + " \u2014 " + textOf(entry.querySelector("dd")),
         "aero." + module + "." + name + " " + textOf(entry.querySelector("dt")),
         { element: entry, hash: "#" + entry.id });
     });
@@ -2066,9 +2226,10 @@
         { element: item, hash: card ? "#" + card.id : null });
     });
     each(".step", function (step) {
+      var section = step.closest("section[id]");
       add("Guide", 1, textOf(step.querySelector("h3"), ".step-number"),
-        "Install & use \u00b7 step " + textOf(step.querySelector(".step-number")),
-        "install setup " + textOf(step.querySelector("pre code")), { element: step, hash: "#install" });
+        textOf(section.querySelector("h2")) + " \u00b7 step " + textOf(step.querySelector(".step-number")),
+        "install setup " + textOf(step.querySelector("pre code")), { element: step, hash: "#" + section.id });
     });
     return items;
   }

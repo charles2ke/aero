@@ -8,7 +8,10 @@
 A small, dependency-light Python library of common aerospace engineering
 calculations — standard atmosphere, aerodynamics, orbital mechanics,
 rocketry and great-circle navigation — plus read-only clients for public
-space-agency data services (NASA, ESA, ISS and ISRO).
+space-agency data services (NASA, ESA, ISS and ISRO) and satellite data
+(CelesTrak and SatNOGS), SGP4 satellite tracking, and an optional
+[MCP server](#satellite-mcp-server) that lets AI assistants find, track
+and listen to any catalogued satellite.
 
 **Website: <https://charles2ke.github.io/aero/>** — interactive calculators,
 a live data explorer, a searchable API reference and the latest changes at
@@ -17,8 +20,9 @@ each data source. Press <kbd>Ctrl</kbd> <kbd>K</kbd> (<kbd>⌘</kbd>
 search such as <https://charles2ke.github.io/aero/?q=delta_v>.
 
 The calculation helpers are pure Python with type hints and use SI units,
-except that `aero.navigation` takes latitude, longitude and bearings in
-degrees (and `central_angle` returns radians). The data-service clients
+except that `aero.navigation` and `aero.tracking` take latitudes,
+longitudes and other angles in degrees (and `central_angle` returns
+radians). The data-service clients
 perform HTTP requests and return the provider's payload as-is, so their
 values are in whatever units the service publishes. Everything is covered
 by tests.
@@ -37,12 +41,41 @@ by tests.
 - [Connecting to European space programs](#connecting-to-european-space-programs)
 - [Connecting to International Space Station programs](#connecting-to-international-space-station-programs)
 - [Connecting to ISRO programs](#connecting-to-isro-programs)
+- [Tracking any satellite](#tracking-any-satellite)
+- [Satellite MCP server](#satellite-mcp-server)
 - [Error handling](#error-handling)
 - [Website](#website)
 - [Running tests](#running-tests)
 - [License](#license)
 
 ## What's new
+
+### 4 December 2026
+
+- **Satellite MCP server.** `aero-mcp` is a
+  [Model Context Protocol](https://modelcontextprotocol.io/) server. It
+  gives AI assistants such as Claude Desktop and GitHub Copilot in VS Code
+  eight read-only tools to find any catalogued satellite, look up its
+  catalogue record and orbit, work out where it is, predict when it passes
+  over a ground station, list its radio transmitters, Doppler-correct
+  their frequencies and find SatNOGS recordings of it. Install it with the
+  `mcp` extra; see [Satellite MCP server](#satellite-mcp-server). The
+  server never transmits: talking to a satellite takes a radio, an antenna
+  and, on most frequencies, a licence.
+- **Any satellite.** `aero.satellite.SatelliteClient` fetches orbital
+  elements and catalogue records from CelesTrak, and satellites, radio
+  transmitters, elements and ground-station observations from SatNOGS,
+  without an API key.
+- **Satellite tracking.** `aero.tracking` turns orbital elements into
+  positions, look angles and pass predictions with the SGP4 propagator,
+  which the `satellite` extra installs, and corrects radio frequencies for
+  Doppler shift. Its tests compare it with the SGP4 verification cases
+  from Vallado et al. (2006) and with positions and pass times computed by
+  Skyfield.
+- **Website.** New module cards, a satellite data explorer, a radio link
+  calculator for Doppler shift and path loss, CelesTrak and SatNOGS on the
+  sources board, and a section on connecting AI assistants to the MCP
+  server.
 
 ### 29 November 2026
 
@@ -128,12 +161,23 @@ PyPI belongs to an unrelated project:
 pip install git+https://github.com/charles2ke/aero.git
 ```
 
+Satellite tracking and the MCP server need optional extras. The
+`satellite` extra adds the [`sgp4`](https://pypi.org/project/sgp4/)
+propagator for `aero.tracking`; the `mcp` extra adds `sgp4` and the
+[MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk) for
+the `aero-mcp` server:
+
+```bash
+pip install "aero[satellite] @ git+https://github.com/charles2ke/aero.git"
+pip install "aero[mcp] @ git+https://github.com/charles2ke/aero.git"
+```
+
 Or work from a clone:
 
 ```bash
 git clone https://github.com/charles2ke/aero.git
 cd aero
-pip install -e .
+pip install -e .         # or: pip install -e ".[mcp]"
 ```
 
 ## Quick start
@@ -185,6 +229,7 @@ route = navigation.shortest_path(40.6413, -73.7781, 51.4700, -0.4543, segments=8
 | `aero.orbital` | `orbital_velocity` (vis-viva), `circular_orbital_velocity`, `orbital_period`, `escape_velocity`, Hohmann transfers (`hohmann_delta_v`, `hohmann_transfer_time`), plus `EARTH_MU` and `EARTH_RADIUS`. |
 | `aero.rocketry` | Tsiolkovsky rocket equation (`delta_v`), `mass_ratio`, `propellant_mass`, `specific_impulse`/`exhaust_velocity`, `thrust`, `mass_flow_rate`, `burn_time`, `thrust_to_weight_ratio`, and multi-stage budgets (`stage_delta_v`, `total_delta_v`). |
 | `aero.navigation` | Great-circle navigation over a spherical Earth: `central_angle`, `great_circle_distance`, `initial_bearing`, `final_bearing`, `destination_point`, `intermediate_point`, `shortest_path`. |
+| `aero.tracking` | Satellite tracking with SGP4 (`satellite` extra): `satrec` builds a model from CelesTrak OMM or TLE elements, then `state_vector`, `subpoint`, `look_angles` and `passes`. The radio link helpers `doppler_shift`, `downlink_frequency`, `uplink_frequency` and `free_space_path_loss` need no extra. |
 
 ### Data-service clients
 
@@ -194,9 +239,16 @@ route = navigation.shortest_path(40.6413, -73.7781, 51.4700, -0.4543, segments=8
 | `aero.esa` | `ESAClient` | Copernicus Data Space Ecosystem (Sentinel products), Gaia Archive (DR3), NEOCC near-Earth object risk list and TAP service. The ESA Data Discovery Portal methods are deprecated. |
 | `aero.iss` | `ISSClient` | "Where the ISS at?" (state vectors, propagated positions, TLEs), CelesTrak elements for the ISS and the `stations` group, and Open Notify (people in space, basic ISS position; HTTP only). |
 | `aero.isro` | `ISROClient` | Community ISRO API (spacecraft, launchers, customer satellites, centres), ISRO launch records from Launch Library 2.3.0, CelesTrak elements for ISRO spacecraft including NavIC (IRNSS). |
+| `aero.satellite` | `SatelliteClient` | Any public satellite: CelesTrak GP orbital elements and SATCAT catalogue records, SatNOGS DB satellites, radio transmitters and elements, and SatNOGS Network ground-station observations. |
 
 Only the `api.nasa.gov` endpoints use an API key (TechPort optionally
 takes a token); every other service is read-only and needs no account.
+
+### MCP server
+
+| Module | What it provides |
+| --- | --- |
+| `aero.mcp_server` | The `aero-mcp` command (`main`), `create_server` and `SatelliteTools`, whose eight methods are the server's tools (`mcp` extra). See [Satellite MCP server](#satellite-mcp-server). |
 
 ## Units and conventions
 
@@ -208,13 +260,18 @@ takes a token); every other service is read-only and needs no account.
 - Latitudes and longitudes are in **degrees** (latitude in `[-90, 90]`,
   longitude in `[-180, 360]`); bearings are degrees clockwise from true
   north in `[0, 360)`.
+- `aero.tracking` works in meters, m/s, hertz and degrees, with observer
+  positions as WGS 84 geodetic coordinates. Times are `datetime` objects;
+  naive ones are taken as UTC. The MCP tools instead return kilometers,
+  km/s, hertz and degrees, with ISO 8601 UTC times.
 - Invalid inputs (for example a negative mass ratio or an out-of-range
   latitude) raise `ValueError`.
 
 ## Project layout
 
 ```
-aero/       library modules (calculations and data-service clients)
+aero/       library modules (calculations, data-service clients, satellite
+            tracking and the MCP server)
 scripts/    maintenance scripts (the website's API reference generator)
 tests/      pytest suite, with HTTP calls stubbed out
 website/    static site: calculators, data explorer, API reference, search
@@ -324,13 +381,174 @@ hour per IP address. As The Space Devs ask, the client's own session sends
 a descriptive `User-Agent` header (`isro.USER_AGENT`); a session you pass
 in is used as is.
 
+## Tracking any satellite
+
+`aero.satellite.SatelliteClient` finds any satellite in the public
+catalogue and fetches what you need to track it and listen to it. None of
+these read-only endpoints require an API key or account.
+
+```python
+from aero import satellite
+
+client = satellite.SatelliteClient()
+
+client.elements(norad_id=25544)          # CelesTrak GP: ISS elements (JSON/OMM)
+client.elements(name="NOAA")             # CelesTrak GP: every name containing NOAA
+client.elements(intdes="1998-067")       # CelesTrak GP: every object from one launch
+client.elements(group="amateur")         # CelesTrak GP: a CelesTrak group
+client.satcat(norad_id=25544)            # CelesTrak SATCAT: catalogue record
+client.satnogs_satellites(norad_id=25544)  # SatNOGS DB: names, status, operator
+client.transmitters(norad_id=25544)      # SatNOGS DB: radio transmitters
+client.satnogs_tle(norad_id=25544)       # SatNOGS DB: latest elements
+client.observations(norad_id=25544, status="good")  # SatNOGS Network recordings
+```
+
+`aero.tracking` turns those elements into positions, look angles and pass
+predictions with the SGP4 propagator (install the `satellite` extra), and
+corrects radio frequencies for the satellite's motion:
+
+```python
+from aero import satellite, tracking
+
+elements = satellite.SatelliteClient().elements(norad_id=25544)[0]
+iss = tracking.satrec(elements)          # an OMM record or a two-line element set
+
+lat, lon, alt = tracking.subpoint(iss)   # the point beneath the ISS now
+az, el, rng, rate = tracking.look_angles(iss, 51.48, 0.0, 50.0)  # from London
+for p in tracking.passes(iss, 51.48, 0.0, 50.0, min_elevation=10.0):
+    print(p["rise_time"], round(p["max_elevation"]), p["set_time"])
+
+tracking.downlink_frequency(437.8e6, rate)  # Hz to tune to for a 437.8 MHz downlink
+tracking.uplink_frequency(145.99e6, rate)   # Hz to transmit on for a 145.99 MHz uplink
+tracking.free_space_path_loss(rng, 437.8e6)  # dB
+```
+
+CelesTrak updates its elements every two hours and asks you to download
+data only once per update. It answers clients that exceed its limits with
+HTTP errors and may block addresses that keep retrying, so fetch elements
+once and reuse them. Request the default JSON (OMM) format: objects
+catalogued since July 2026 have six-digit catalogue numbers, which
+CelesTrak does not publish as TLEs. Predictions get less accurate as
+elements age, so use fresh elements to plan a pass. SatNOGS publishes its
+data under the CC BY-SA 4.0 licence.
+
+## Satellite MCP server
+
+`aero-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io/)
+server that gives AI assistants tools to find, track and listen to any
+catalogued satellite. Ask your assistant "When can I next see the ISS from
+London?", "Which frequencies does the ISS transmit on?" or "Show me recent
+SatNOGS recordings of the ISS" and it calls the tools below.
+
+Every tool only reads data: the server never transmits. Talking to a
+satellite takes a radio, an antenna and, on most frequencies, a licence;
+the tools tell you when a satellite is in view and which frequencies to
+use.
+
+### Install and run
+
+```bash
+pip install "aero[mcp] @ git+https://github.com/charles2ke/aero.git"
+aero-mcp                                          # stdio, for desktop MCP clients
+aero-mcp --transport streamable-http --port 8000  # http://127.0.0.1:8000/mcp
+```
+
+`python -m aero.mcp_server` does the same as `aero-mcp`, and `--host`
+changes the address the HTTP server listens on (default `127.0.0.1`). With
+[uv](https://docs.astral.sh/uv/), an MCP client can download and start the
+server without a separate install:
+`uvx --from "aero[mcp] @ git+https://github.com/charles2ke/aero.git" aero-mcp`.
+
+### Connect an AI assistant
+
+**Claude Desktop:** open **Settings → Developer → Edit Config**, add the
+server to `claude_desktop_config.json`, then quit and reopen Claude
+Desktop.
+
+```json
+{
+  "mcpServers": {
+    "aero-satellites": {
+      "command": "uvx",
+      "args": ["--from", "aero[mcp] @ git+https://github.com/charles2ke/aero.git", "aero-mcp"]
+    }
+  }
+}
+```
+
+**GitHub Copilot in VS Code:** add the server to `.mcp.json` at the root of
+your workspace, or to `~/.copilot/mcp-config.json` to use it in every
+workspace.
+
+```json
+{
+  "mcpServers": {
+    "aero-satellites": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["--from", "aero[mcp] @ git+https://github.com/charles2ke/aero.git", "aero-mcp"],
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+VS Code's deprecated Local harness reads `.vscode/mcp.json` instead, which
+lists servers under `servers` rather than `mcpServers`.
+
+If you installed aero with pip, use `"command": "aero-mcp"` without
+`args`. Desktop apps may not see your shell's `PATH`, so give the full
+path (from `which uvx` or `which aero-mcp`) if the server does not start.
+To use a server started with `--transport streamable-http`, point the
+client at its URL instead, such as
+`{"type": "http", "url": "http://127.0.0.1:8000/mcp", "tools": ["*"]}` in
+VS Code.
+
+### Tools
+
+| Tool | What it does |
+| --- | --- |
+| `search_satellites` | Finds satellites by name, NORAD catalogue number or international designator in CelesTrak. |
+| `satellite_info` | The CelesTrak catalogue record (type, status, owner, launch and decay dates, orbit) and the SatNOGS DB entry. |
+| `orbital_elements` | The current elements and their age, and the orbit they describe: period, inclination, apogee, perigee and more. Falls back to SatNOGS DB for satellites CelesTrak does not carry. |
+| `satellite_position` | Where the satellite is at a given time: the point beneath it, its altitude and speed, and optionally its azimuth, elevation, range and range rate from an observer. |
+| `predict_passes` | Rise, highest point and set times, azimuths and maximum elevation over a ground station, up to 240 hours ahead. |
+| `radio_transmitters` | Transmitters, transceivers and transponders from SatNOGS DB, with frequencies, mode, baud rate and service. |
+| `doppler_frequencies` | Doppler-corrected receive and transmit frequencies and free-space path loss from a ground station, for the satellite's active SatNOGS transmitters or a frequency you give. |
+| `satnogs_observations` | Recent recordings by SatNOGS ground stations, with links to their waterfalls, audio and decoded data. |
+
+Every tool is marked read-only. Times are ISO 8601 in UTC, results give
+kilometers, km/s, hertz and degrees, and observer altitudes are meters
+above the WGS 84 ellipsoid. An unknown satellite, an invalid argument or
+an unreachable service comes back to the assistant as a tool error it can
+read and explain.
+
+The server caches each satellite's orbital elements for two hours to stay
+within CelesTrak's limits. Results carry a `notes` warning when the
+elements are more than a week from the requested time. No API key or
+account is needed.
+
+The tools are plain methods of `SatelliteTools`, so they also work without
+MCP, and `create_server()` serves a configured instance:
+
+```python
+from aero.mcp_server import SatelliteTools, create_server
+
+tools = SatelliteTools()
+tools.search_satellites("ISS")
+tools.predict_passes(25544, latitude=51.48, longitude=0.0, hours=48)
+
+server = create_server(SatelliteTools(cache_ttl=600))  # reuse elements for 10 minutes
+server.run()                                           # serve over stdio
+```
+
 ## Error handling
 
 Each client raises its own `RuntimeError` subclass — `NASAAPIError`,
-`ESAAPIError`, `ISSAPIError`, `ISROAPIError` — when a request fails or the
-service returns a non-OK response. Every client also accepts an injectable
-`requests.Session` and a `timeout` (seconds), which is handy for retries,
-proxies, custom headers and testing.
+`ESAAPIError`, `ISSAPIError`, `ISROAPIError`, `SatelliteAPIError` — when a
+request fails or the service returns a non-OK response. Every client also
+accepts an injectable `requests.Session` and a `timeout` (seconds), which
+is handy for retries, proxies, custom headers and testing.
 
 ```python
 import requests
@@ -343,6 +561,11 @@ try:
 except iss.ISSAPIError as exc:
     print(f"ISS service unavailable: {exc}")
 ```
+
+`aero.tracking` raises `ValueError` for invalid arguments and when SGP4
+cannot propagate the elements to the requested time, for example after the
+satellite has decayed. Its SGP4 functions raise `ImportError`, with the
+install command, when the `sgp4` package is missing.
 
 ## Website
 
@@ -357,14 +580,18 @@ site in [`website/`](website/) with no framework or third-party scripts:
 - **Latest from the agencies** — a dated timeline of the data-source
   changes above, with countdowns to upcoming events such as Gaia DR4.
 - **Calculators** reproduce the `atmosphere`, `aerodynamics`, `orbital`,
-  `rocketry` and `navigation` formulas implemented in the library.
-- **Data explorer** — builds the exact request each `nasa`, `esa`, `iss`
-  and `isro` client method sends, shows the equivalent Python snippet, and
-  can send the request live from the browser. Services that block
-  cross-origin calls can be retried once through a public CORS proxy; the
-  proxy is never offered when the request carries your own API key.
+  `rocketry` and `navigation` formulas and the `tracking` radio link
+  formulas implemented in the library.
+- **Data explorer** — builds the exact request each `nasa`, `esa`, `iss`,
+  `isro` and `satellite` client method sends, shows the equivalent Python
+  snippet, and can send the request live from the browser. Services that
+  block cross-origin calls can be retried once through a public CORS
+  proxy; the proxy is never offered when the request carries your own API
+  key.
 - **Sources & status** — every host each client calls, what it needs and
   what to watch for.
+- **AI assistants** — how to connect Claude Desktop, VS Code or another
+  MCP client to `aero-mcp`, and what each of its tools does.
 - **API reference** — every public function and client method, generated
   from the package's signatures and docstrings.
 - One-click copy buttons on every code block, keyboard navigation, and
@@ -412,7 +639,13 @@ pytest
 ```
 
 The library tests stub out HTTP calls, so no network access or API key is
-needed to run them.
+needed to run them. The satellite tracking and MCP server tests are
+skipped unless the extras are installed; from a clone, install them with:
+
+```bash
+pip install -e ".[mcp]" pytest
+pytest
+```
 
 `tests/test_site_files.py` checks the sitemap, the OpenSearch description
 and that the generated API reference matches the package. The website

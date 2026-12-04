@@ -14,6 +14,18 @@ dependencies = [
     "requests>=2.33.0",
 ]
 
+[project.optional-dependencies]
+satellite = [
+    "sgp4>=2.24",
+]
+mcp = [
+    "mcp>=2.3,<3",
+    "sgp4>=2.24",
+]
+
+[project.scripts]
+aero-mcp = "aero.mcp_server:main"
+
 [tool.setuptools]
 packages = ["aero"]
 
