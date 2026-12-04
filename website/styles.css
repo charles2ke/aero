@@ -1813,6 +1813,109 @@ pre.code:focus-visible {
   font-size: 0.88rem;
 }
 
+/* MCP server */
+
+.section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.section-head .section-links {
+  margin-top: 1.25rem;
+}
+
+.step-note {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.prompts {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prompts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm) var(--radius-sm) var(--radius-sm) 4px;
+  background: var(--tint);
+}
+
+.prompts .icon,
+.tools-heading .icon {
+  flex: none;
+  color: var(--accent);
+}
+
+.prompts .icon {
+  margin-top: 0.2rem;
+}
+
+.tools-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 2.5rem;
+  font-size: 1.2rem;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 1rem 1.2rem 1.2rem;
+}
+
+.tool dt {
+  display: grid;
+  justify-items: start;
+}
+
+.tool dt a {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 44px;
+  text-decoration: none;
+}
+
+.tool dt code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.tool-title {
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tool dd {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 /* Install */
 
 .steps {
@@ -2281,12 +2384,15 @@ main [tabindex="-1"]:focus {
   .section-intro,
   .card-desc,
   .update p,
+  .step-note,
+  .tool dd,
   .api-entry dd {
     color: #333;
   }
 
   pre.code,
-  pre.code [class^="tok-"] {
+  pre.code [class^="tok-"],
+  pre.code [class^="json-"] {
     color: #000;
   }
 }

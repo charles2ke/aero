@@ -6,7 +6,10 @@ installed (``pip install playwright && playwright install chromium``).
 
 from __future__ import annotations
 
+import json
 import pathlib
+import tomllib
+import urllib.parse
 
 import pytest
 
@@ -237,6 +240,30 @@ def test_navigation_calculator_reports_invalid_latitude(page):
     page.dispatch_event("#nav-lat1", "input")
 
 
+def test_radio_calculator_matches_library(page):
+    from aero import tracking
+
+    page.fill("#radio-freq", "145.8")
+    page.fill("#radio-rate", "5.2")
+    page.fill("#radio-range", "2100")
+    page.dispatch_event("#radio-range", "input")
+    text = page.inner_text("#radio-output")
+    # The same unit conversions as the page, so both sides round identical floats.
+    frequency, range_rate, distance = 145.8 * 1e6, 5.2 * 1000, 2100 * 1000
+    assert f"{tracking.downlink_frequency(frequency, range_rate) / 1e6:.6f} MHz" in text
+    assert f"{tracking.doppler_shift(frequency, range_rate) / 1000:.3f} kHz" in text
+    assert f"{tracking.uplink_frequency(frequency, range_rate) / 1e6:.6f} MHz" in text
+    assert f"{tracking.free_space_path_loss(distance, frequency):.1f} dB" in text
+
+
+def test_radio_calculator_reports_invalid_frequency(page):
+    page.fill("#radio-freq", "0")
+    page.dispatch_event("#radio-freq", "input")
+    assert "frequency must be positive" in page.inner_text("#radio-output")
+    page.fill("#radio-freq", "437.8")
+    page.dispatch_event("#radio-freq", "input")
+
+
 def test_code_blocks_have_copy_buttons(page):
     blocks = page.locator("pre.code")
     buttons = page.locator(".copy-button")
@@ -272,10 +299,13 @@ def test_every_module_has_a_try_it_link(page):
         "#orbital-form",
         "#rocketry-form",
         "#navigation-form",
+        "#radio-form",
         "#nasa-explorer",
         "#esa-explorer",
         "#iss-explorer",
         "#isro-explorer",
+        "#satellite-explorer",
+        "#mcp",
     ]
     for target in targets:
         assert page.locator(f'.try-link[href="{target}"]').count() == 1
@@ -283,13 +313,14 @@ def test_every_module_has_a_try_it_link(page):
 
 
 def test_data_service_explorers_build_requests(page):
-    from aero import esa, iss, isro, nasa
+    from aero import esa, iss, isro, nasa, satellite
 
     expected_hosts = {
         "#nasa-explorer": nasa.NASA_API_BASE_URL,
         "#esa-explorer": esa.COPERNICUS_ODATA_BASE_URL,
         "#iss-explorer": iss.WHERE_THE_ISS_AT_BASE_URL,
         "#isro-explorer": isro.ISRO_API_BASE_URL,
+        "#satellite-explorer": satellite.CELESTRAK_GP_URL,
     }
     for selector, base_url in expected_hosts.items():
         assert page.locator(f"{selector} .explorer-endpoint option").count() >= 4
@@ -305,6 +336,39 @@ def test_explorer_updates_url_when_endpoint_changes(page):
     assert "astros.json" in page.inner_text("#iss-explorer .explorer-url")
     assert iss.OPEN_NOTIFY_BASE_URL in page.inner_text("#iss-explorer .explorer-url")
     page.select_option("#iss-explorer .explorer-endpoint", index=0)
+
+
+def test_satellite_explorer_requests_match_the_python_client(page, monkeypatch):
+    import requests
+
+    class Response:
+        ok = True
+        status_code = 200
+        text = "[]"
+
+        def json(self):
+            return []
+
+    sent = []
+
+    def record(session, url, params=None, **kwargs):
+        sent.append(requests.Request("GET", url, params=params).prepare().url)
+        return Response()
+
+    def parts(url):
+        split = urllib.parse.urlsplit(url)
+        return split.netloc, split.path, sorted(urllib.parse.parse_qsl(split.query))
+
+    monkeypatch.setattr(requests.Session, "get", record)
+    options = page.locator("#satellite-endpoint option")
+    assert options.count() == 8
+    for index in range(options.count()):
+        page.select_option("#satellite-endpoint", index=index)
+        snippet = page.inner_text("#satellite-explorer .explorer-snippet")
+        exec(snippet, {})
+        assert parts(page.get_attribute("#satellite-explorer .explorer-url", "href")) == parts(sent[-1])
+    assert len(sent) == options.count()
+    page.select_option("#satellite-endpoint", index=0)
 
 
 def test_donki_explorer_calls_ccmc_without_api_key(page):
@@ -618,9 +682,61 @@ def test_module_cards_link_to_their_api_reference(page):
     hrefs = page.eval_on_selector_all(
         ".module-card .ref-link", "els => els.map(el => el.getAttribute('href'))"
     )
-    assert len(hrefs) == page.locator(".module-card").count() == 9
+    assert len(hrefs) == page.locator(".module-card").count() == 12
     for href in hrefs:
         assert page.locator(f"{href}.api-module").count() == 1
+
+
+def test_modules_with_functions_and_methods_label_each_kind(page):
+    assert page.inner_text("#module-mcp_server .card-count") == "8 methods, 2 functions"
+    open_search(page)
+    for query, kind, path in (
+        ("predict_passes", "Method", "aero.mcp_server.SatelliteTools \u2014"),
+        ("create_server", "Function", "aero.mcp_server \u2014"),
+    ):
+        page.fill("#search-input", query)
+        first = page.locator("#search-results [role=option]").first
+        assert first.locator(".result-title").text_content() == query
+        assert first.locator(".result-kind").text_content() == kind
+        assert first.locator(".result-subtitle").text_content().startswith(path)
+    page.keyboard.press("Escape")
+    page.locator("#search-dialog").wait_for(state="hidden")
+
+
+def test_mcp_section_documents_every_tool_and_client_config(page):
+    import inspect
+
+    from aero.mcp_server import SERVER_NAME, SatelliteTools
+
+    tools = sorted(
+        name
+        for name, _ in inspect.getmembers(SatelliteTools, inspect.isfunction)
+        if not name.startswith("_")
+    )
+    listed = page.eval_on_selector_all("#mcp .tool dt a", "els => els.map(el => el.textContent)")
+    assert sorted(listed) == tools
+    for name in tools:
+        link = page.locator(f'#mcp .tool a[href="#api-mcp_server-{name}"]')
+        assert link.count() == 1
+        assert page.locator(f"#api-mcp_server-{name}.api-entry").count() == 1
+
+    claude, vscode = (
+        json.loads(text)
+        for text in page.eval_on_selector_all(
+            "#mcp code.language-json", "els => els.map(el => el.textContent)"
+        )
+    )
+    project = tomllib.loads((INDEX.parents[1] / "pyproject.toml").read_text())["project"]
+    args = ["--from", "aero[mcp] @ git+https://github.com/charles2ke/aero.git", "aero-mcp"]
+    assert claude["mcpServers"][SERVER_NAME] == {"command": "uvx", "args": args}
+    assert vscode["mcpServers"][SERVER_NAME] == {
+        "type": "stdio",
+        "command": "uvx",
+        "args": args,
+        "tools": ["*"],
+    }
+    assert "mcp" in project["optional-dependencies"]
+    assert project["scripts"]["aero-mcp"] == "aero.mcp_server:main"
 
 
 def test_page_metadata_supports_search_engines(page):

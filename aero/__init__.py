@@ -12,7 +12,12 @@ from . import (
     navigation,
     orbital,
     rocketry,
+    satellite,
+    tracking,
 )
+
+# aero.mcp_server is not imported here: it is the entry point of
+# ``python -m aero.mcp_server``, which warns if the package already imported it.
 
 __all__ = [
     "aerodynamics",
@@ -24,5 +29,7 @@ __all__ = [
     "navigation",
     "orbital",
     "rocketry",
+    "satellite",
+    "tracking",
     "__version__",
 ]

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>aero — Python aerospace engineering library and space data explorer</title>
-<meta name="description" content="Python aerospace engineering library: atmosphere, aerodynamics, orbits, rocketry and navigation calculators, plus live NASA, ESA, ISS and ISRO data clients.">
+<meta name="description" content="Python aerospace engineering library: atmosphere, aerodynamics, orbits, rocketry, navigation and satellite tracking, live space data clients, and a satellite MCP server for AI assistants.">
 <link rel="canonical" href="https://charles2ke.github.io/aero/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#050816">
@@ -14,14 +14,14 @@
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="https://charles2ke.github.io/aero/">
 <meta property="og:title" content="aero — Python aerospace engineering library">
-<meta property="og:description" content="Atmosphere, aerodynamics, orbits, rocketry and navigation in Python, with live NASA, ESA, ISS and ISRO data one call away.">
+<meta property="og:description" content="Atmosphere, aerodynamics, orbits, rocketry, navigation and satellite tracking in Python, with live space data one call away and an MCP server that lets AI assistants track any satellite.">
 <meta property="og:image" content="https://charles2ke.github.io/aero/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The aero wordmark beside a satellite orbiting Earth, listing its calculation modules and NASA, ESA, ISS and ISRO data clients.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="aero — Python aerospace engineering library">
-<meta name="twitter:description" content="Atmosphere, aerodynamics, orbits, rocketry and navigation in Python, with live NASA, ESA, ISS and ISRO data one call away.">
+<meta name="twitter:description" content="Atmosphere, aerodynamics, orbits, rocketry, navigation and satellite tracking in Python, with live space data one call away and an MCP server that lets AI assistants track any satellite.">
 <meta name="twitter:image" content="https://charles2ke.github.io/aero/og-image.png">
 <meta name="twitter:image:alt" content="The aero wordmark beside a satellite orbiting Earth, listing its calculation modules and NASA, ESA, ISS and ISRO data clients.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -52,14 +52,14 @@
       "@type": "SoftwareSourceCode",
       "@id": "https://charles2ke.github.io/aero/#software",
       "name": "aero",
-      "description": "Python aerospace engineering library: atmosphere, aerodynamics, orbits, rocketry and navigation calculators, plus NASA, ESA, ISS and ISRO data clients.",
+      "description": "Python aerospace engineering library: atmosphere, aerodynamics, orbits, rocketry, navigation and satellite tracking, plus NASA, ESA, ISS, ISRO, CelesTrak and SatNOGS data clients and a Model Context Protocol server for AI assistants.",
       "url": "https://charles2ke.github.io/aero/",
       "codeRepository": "https://github.com/charles2ke/aero",
       "programmingLanguage": "Python",
       "runtimePlatform": "Python 3.11+",
       "license": "https://opensource.org/licenses/MIT",
-      "dateModified": "2026-11-29",
-      "keywords": "aerospace engineering, Python, standard atmosphere, aerodynamics, orbital mechanics, rocketry, great-circle navigation, NASA API, ESA, ISS, ISRO",
+      "dateModified": "2026-12-04",
+      "keywords": "aerospace engineering, Python, standard atmosphere, aerodynamics, orbital mechanics, rocketry, great-circle navigation, NASA API, ESA, ISS, ISRO, satellite tracking, SGP4, CelesTrak, SatNOGS, Model Context Protocol, MCP server",
       "isPartOf": { "@id": "https://charles2ke.github.io/aero/#website" }
     }
   ]
@@ -182,6 +182,21 @@
   <symbol id="icon-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="m7 10 5 5 5-5"></path>
   </symbol>
+  <symbol id="icon-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M12 7.5a4.5 4.5 0 1 0 4.5 4.5"></path>
+    <path d="m12 12 6.4-6.4"></path>
+    <path d="M16 15.5h.01"></path>
+  </symbol>
+  <symbol id="icon-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="1.6"></circle>
+    <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"></path>
+    <path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"></path>
+  </symbol>
+  <symbol id="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 4v-4h-1A1.5 1.5 0 0 1 4 14.5v-9A1.5 1.5 0 0 1 5.5 4Z"></path>
+    <path d="M8.5 10h.01M12 10h.01M15.5 10h.01"></path>
+  </symbol>
 </svg>
 <canvas class="starfield" aria-hidden="true"></canvas>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -194,6 +209,7 @@
       <li><a href="#modules">Modules</a></li>
       <li><a href="#calculators">Calculators</a></li>
       <li><a href="#explorer">Explorer</a></li>
+      <li><a href="#mcp">MCP</a></li>
       <li><a href="#data">Sources</a></li>
       <li><a href="#api">API</a></li>
       <li><a href="#install">Install</a></li>
@@ -209,7 +225,7 @@
     <div class="hero-copy">
       <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Sources reviewed <time datetime="2026-11-29">29 November 2026</time></p>
       <h1 id="hero-title">aero</h1>
-      <p class="tagline">Aerospace engineering in Python — from sea-level air to low Earth orbit, with live NASA, ESA, ISS and ISRO data one call away.</p>
+      <p class="tagline">Aerospace engineering in Python — from sea-level air to low Earth orbit, with live NASA, ESA, ISS and ISRO data one call away, and an MCP server that lets AI assistants track any satellite.</p>
       <div class="hero-actions">
         <a class="button primary" href="#install"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg>Get started</a>
         <a class="button" href="#calculators"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-calculator"></use></svg>Calculators</a>
@@ -221,10 +237,10 @@
         <kbd data-shortcut aria-hidden="true">Ctrl K</kbd>
       </button>
       <dl class="hero-stats">
-        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">6</dd></div>
-        <div class="stat"><dt>Data clients</dt><dd data-stat="clients">4</dd></div>
-        <div class="stat"><dt>Explorer endpoints</dt><dd data-stat="endpoints">31</dd></div>
-        <div class="stat"><dt>API entries</dt><dd data-stat="functions">71</dd></div>
+        <div class="stat"><dt>Calculators</dt><dd data-stat="calculators">7</dd></div>
+        <div class="stat"><dt>Data clients</dt><dd data-stat="clients">5</dd></div>
+        <div class="stat"><dt>Explorer endpoints</dt><dd data-stat="endpoints">39</dd></div>
+        <div class="stat"><dt>API entries</dt><dd data-stat="functions">96</dd></div>
       </dl>
     </div>
 
@@ -341,6 +357,19 @@
           <a class="chip" href="https://api.nasa.gov/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>api.nasa.gov</a>
         </p>
       </li>
+      <li class="card update spotlight" id="update-satellites" data-kind="new">
+        <div class="update-meta">
+          <span class="tag tag-new">New</span>
+          <span class="tag tag-agency">CelesTrak · SatNOGS</span>
+        </div>
+        <h3>Track any satellite from Python or your AI assistant</h3>
+        <p><code>aero.satellite</code> fetches any satellite's orbital elements, catalogue record and radio transmitters. <code>aero.tracking</code> predicts its passes and Doppler-corrected frequencies with SGP4, and <code>aero-mcp</code> gives AI assistants eight read-only tools to do the same.</p>
+        <p class="source-links">
+          <a class="chip" href="#mcp"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg>Connect an AI assistant</a>
+          <a class="chip" href="https://docs.satnogs.org/projects/satnogs-db/en/latest/api.html" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>SatNOGS DB API</a>
+          <a class="chip" href="https://celestrak.org/satcat/satcat-format.php" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>CelesTrak SATCAT format</a>
+        </p>
+      </li>
       <li class="card update spotlight" id="update-donki" data-kind="changed">
         <div class="update-meta">
           <span class="tag tag-changed">Changed</span>
@@ -361,7 +390,7 @@
           <time datetime="2026-07">Jul 2026</time>
         </div>
         <h3>The satellite catalogue passed 99,999</h3>
-        <p>New objects now receive six-digit catalogue numbers, and CelesTrak's TLE output leaves them out. <code>celestrak_elements()</code>, <code>station_elements()</code> and <code>navic_elements()</code> request JSON (OMM) by default, which carries every object.</p>
+        <p>New objects now receive six-digit catalogue numbers, and CelesTrak's TLE output leaves them out. <code>celestrak_elements()</code>, <code>station_elements()</code>, <code>navic_elements()</code> and the new <code>elements()</code> request JSON (OMM) by default, which carries every object.</p>
         <p class="source-links">
           <a class="chip" href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>CelesTrak: GP data formats</a>
           <a class="chip" href="https://github.com/SatDump/SatDump/issues/1221" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-github"></use></svg>SatDump issue #1221</a>
@@ -468,7 +497,7 @@
     <div class="section-head">
       <p class="kicker">The library</p>
       <h2 id="modules-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-satellite"></use></svg>Modules</h2>
-      <p class="section-intro">Five calculation modules implement textbook formulas with input validation. Four data clients wrap public space-agency services behind one consistent interface.</p>
+      <p class="section-intro">Six calculation modules implement textbook formulas with input validation. Five data clients wrap public space-agency and satellite services behind one consistent interface, and an MCP server hands the satellite tools to your AI assistant.</p>
     </div>
     <div class="cards">
       <article class="card module-card spotlight" id="module-atmosphere">
@@ -501,6 +530,12 @@
         <p class="card-desc">Great-circle navigation: shortest-path distance, initial and final bearings, destination and intermediate points.</p>
         <p class="card-actions"><a class="try-link" href="#navigation-form">Try it<span class="sr-only"> with aero.navigation</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-navigation"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.navigation</span></a></p>
       </article>
+      <article class="card module-card spotlight" id="module-tracking">
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-radar"></use></svg></span><span class="card-count" data-count-for="tracking">9 functions</span></div>
+        <h3><code>aero.tracking</code></h3>
+        <p class="card-desc">SGP4 positions, look angles and pass predictions for any satellite, plus Doppler-corrected radio frequencies and free-space path loss.</p>
+        <p class="card-actions"><a class="try-link" href="#radio-form">Try it<span class="sr-only"> with aero.tracking</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-tracking"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.tracking</span></a></p>
+      </article>
       <article class="card module-card spotlight" id="module-nasa">
         <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-planet"></use></svg></span><span class="card-count" data-count-for="nasa">12 methods</span></div>
         <h3><code>aero.nasa</code></h3>
@@ -524,6 +559,18 @@
         <h3><code>aero.isro</code></h3>
         <p class="card-desc">ISRO spacecraft, launchers and centres, Launch Library 2 launches and NavIC orbital elements.</p>
         <p class="card-actions"><a class="try-link" href="#isro-explorer">Try it<span class="sr-only"> with aero.isro</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-isro"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.isro</span></a></p>
+      </article>
+      <article class="card module-card spotlight" id="module-satellite">
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signal"></use></svg></span><span class="card-count" data-count-for="satellite">6 methods</span></div>
+        <h3><code>aero.satellite</code></h3>
+        <p class="card-desc">Any satellite's orbital elements and catalogue record from CelesTrak, and its radio transmitters and ground-station recordings from SatNOGS.</p>
+        <p class="card-actions"><a class="try-link" href="#satellite-explorer">Try it<span class="sr-only"> with aero.satellite</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-satellite"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.satellite</span></a></p>
+      </article>
+      <article class="card module-card spotlight" id="module-mcp_server">
+        <div class="card-top"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg></span><span class="card-count" data-count-for="mcp_server">8 methods, 2 functions</span></div>
+        <h3><code>aero.mcp_server</code></h3>
+        <p class="card-desc">The <code>aero-mcp</code> Model Context Protocol server: eight read-only tools that let AI assistants find, track and listen to any satellite.</p>
+        <p class="card-actions"><a class="try-link" href="#mcp">Try it<span class="sr-only"> with aero.mcp_server</span> <svg class="icon link-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a><a class="ref-link" href="#api-mcp_server"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Reference<span class="sr-only"> for aero.mcp_server</span></a></p>
       </article>
     </div>
   </section>
@@ -648,6 +695,25 @@
         </div>
         <output id="navigation-output" class="output" role="status" aria-label="Great-circle route results"></output>
       </form>
+
+      <form class="calculator spotlight" id="radio-form" data-module="tracking" novalidate aria-labelledby="radio-form-heading">
+        <div class="calc-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-radar"></use></svg></span>
+          <div><h3 id="radio-form-heading">Satellite radio link</h3><p class="calc-module"><code>aero.tracking</code></p></div>
+        </div>
+        <div class="fields fields-grid">
+          <label for="radio-freq">Satellite frequency (MHz)
+            <input type="number" id="radio-freq" value="437.8" min="0" step="0.001">
+          </label>
+          <label for="radio-rate">Range rate (km/s, negative approaching)
+            <input type="number" id="radio-rate" value="-6" step="0.1">
+          </label>
+          <label for="radio-range">Slant range (km)
+            <input type="number" id="radio-range" value="1500" min="0" step="10">
+          </label>
+        </div>
+        <output id="radio-output" class="output" role="status" aria-label="Satellite radio link results"></output>
+      </form>
     </div>
   </section>
 
@@ -766,8 +832,138 @@
           <output class="output explorer-output" for="isro-endpoint isro-param" aria-label="aero.isro response" role="status" tabindex="0"></output>
         </div>
       </form>
+
+      <form class="explorer spotlight" id="satellite-explorer" data-module="satellite" novalidate aria-labelledby="satellite-explorer-heading">
+        <div class="explorer-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signal"></use></svg></span>
+          <h3 id="satellite-explorer-heading"><code>aero.satellite</code></h3>
+          <a class="explorer-docs chip" href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>Docs<span class="sr-only"> for the selected aero.satellite endpoint</span></a>
+        </div>
+        <label for="satellite-endpoint">Endpoint
+          <select class="explorer-endpoint" id="satellite-endpoint"></select>
+        </label>
+        <p class="endpoint-tags"></p>
+        <p class="endpoint-note" hidden></p>
+        <label class="explorer-param-label" for="satellite-param">Parameter
+          <input type="text" class="explorer-param" id="satellite-param" autocomplete="off" spellcheck="false">
+        </label>
+        <pre class="code snippet" id="satellite-snippet" tabindex="0" role="region" aria-label="aero.satellite Python snippet"><code class="explorer-snippet language-python"></code></pre>
+        <p class="request-url"><span class="method">GET</span> <a class="explorer-url" href="#" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"></a></p>
+        <div class="explorer-actions">
+          <button type="submit" class="button primary explorer-send"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-send"></use></svg>Send request<span class="sr-only"> for aero.satellite</span></button>
+          <button type="button" class="button explorer-proxy" hidden><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-send"></use></svg>Retry via public CORS proxy<span class="sr-only"> for aero.satellite</span></button>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="terminal-title">Response</span><span class="explorer-status">Ready</span></div>
+          <output class="output explorer-output" for="satellite-endpoint satellite-param" aria-label="aero.satellite response" role="status" tabindex="0"></output>
+        </div>
+      </form>
     </div>
     <p class="section-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-alert"></use></svg>Live requests run from your browser, so some services refuse them. The Python clients are not subject to that restriction.</p>
+  </section>
+
+  <section id="mcp" class="section" aria-labelledby="mcp-heading">
+    <div class="section-head">
+      <p class="kicker">AI assistants</p>
+      <h2 id="mcp-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg>Satellite MCP server</h2>
+      <p class="section-intro"><code>aero-mcp</code> is a Model Context Protocol (MCP) server that gives AI assistants tools to find, track and listen to any catalogued satellite. Every tool only reads data: the server never transmits. Talking to a satellite takes a radio, an antenna and, on most frequencies, a licence; the tools tell you when a satellite is in view and which frequencies to use.</p>
+      <p class="section-links"><a class="chip" href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>About MCP</a></p>
+    </div>
+    <ol class="steps" role="list">
+      <li class="step">
+        <h3><span class="step-number" aria-hidden="true">1</span>Install and run</h3>
+<pre class="code" tabindex="0" role="region" aria-label="Install and run the MCP server"><code class="language-shell">pip install "aero[mcp] @ git+https://github.com/charles2ke/aero.git"
+
+# stdio, for desktop MCP clients
+aero-mcp
+
+# or HTTP at http://127.0.0.1:8000/mcp
+aero-mcp --transport streamable-http --port 8000</code></pre>
+        <p class="step-note">With uv installed, the configurations below download and start the server for you, with no separate install.</p>
+        <p class="section-links"><a class="chip" href="https://docs.astral.sh/uv/" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-book"></use></svg>uv documentation</a></p>
+      </li>
+      <li class="step">
+        <h3><span class="step-number" aria-hidden="true">2</span>Connect Claude Desktop</h3>
+        <p class="step-note">Open <strong>Settings → Developer → Edit Config</strong>, add the server to <code>claude_desktop_config.json</code>, then quit and reopen Claude Desktop.</p>
+<pre class="code" tabindex="0" role="region" aria-label="Claude Desktop configuration"><code class="language-json">{
+  "mcpServers": {
+    "aero-satellites": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "aero[mcp] @ git+https://github.com/charles2ke/aero.git",
+        "aero-mcp"
+      ]
+    }
+  }
+}</code></pre>
+      </li>
+      <li class="step">
+        <h3><span class="step-number" aria-hidden="true">3</span>Or GitHub Copilot in VS Code</h3>
+        <p class="step-note">Add the server to <code>.mcp.json</code> at the root of your workspace, or to <code>~/.copilot/mcp-config.json</code> to use it in every workspace.</p>
+<pre class="code" tabindex="0" role="region" aria-label="VS Code MCP configuration"><code class="language-json">{
+  "mcpServers": {
+    "aero-satellites": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "aero[mcp] @ git+https://github.com/charles2ke/aero.git",
+        "aero-mcp"
+      ],
+      "tools": ["*"]
+    }
+  }
+}</code></pre>
+        <p class="step-note">Installed with pip? Use <code>"command": "aero-mcp"</code> without <code>args</code>. Desktop apps may not see your shell's <code>PATH</code>, so give the full path if the server does not start.</p>
+      </li>
+      <li class="step">
+        <h3><span class="step-number" aria-hidden="true">4</span>Ask about any satellite</h3>
+        <ul class="prompts" role="list">
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg>When can I next see the ISS from London?</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg>Which frequencies does the ISS transmit on?</li>
+          <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg>Show me recent SatNOGS recordings of the ISS.</li>
+        </ul>
+        <p class="step-note">Your assistant picks the tools below to answer. No API key or account is needed.</p>
+      </li>
+    </ol>
+
+    <h3 class="tools-heading" id="mcp-tools-heading"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-terminal"></use></svg>Eight read-only tools</h3>
+    <dl class="tools">
+      <div class="card tool spotlight" id="tool-search_satellites">
+        <dt><a href="#api-mcp_server-search_satellites"><code>search_satellites</code></a><span class="tool-title">Search satellites</span></dt>
+        <dd>Finds satellites by name, NORAD catalogue number or international designator in CelesTrak.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-satellite_info">
+        <dt><a href="#api-mcp_server-satellite_info"><code>satellite_info</code></a><span class="tool-title">Satellite catalogue record</span></dt>
+        <dd>The CelesTrak catalogue record (type, status, owner, launch and decay dates, orbit) and the SatNOGS DB entry.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-orbital_elements">
+        <dt><a href="#api-mcp_server-orbital_elements"><code>orbital_elements</code></a><span class="tool-title">Orbital elements</span></dt>
+        <dd>The current elements and their age, and the orbit they describe: period, inclination, apogee, perigee and more. Falls back to SatNOGS DB for satellites CelesTrak does not carry.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-satellite_position">
+        <dt><a href="#api-mcp_server-satellite_position"><code>satellite_position</code></a><span class="tool-title">Satellite position</span></dt>
+        <dd>Where the satellite is at a given time: the point beneath it, its altitude and speed, and optionally its azimuth, elevation, range and range rate from an observer.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-predict_passes">
+        <dt><a href="#api-mcp_server-predict_passes"><code>predict_passes</code></a><span class="tool-title">Predict passes</span></dt>
+        <dd>Rise, highest point and set times, azimuths and maximum elevation over a ground station, up to 240 hours ahead.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-radio_transmitters">
+        <dt><a href="#api-mcp_server-radio_transmitters"><code>radio_transmitters</code></a><span class="tool-title">Radio transmitters</span></dt>
+        <dd>Transmitters, transceivers and transponders from SatNOGS DB, with frequencies, mode, baud rate and service.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-doppler_frequencies">
+        <dt><a href="#api-mcp_server-doppler_frequencies"><code>doppler_frequencies</code></a><span class="tool-title">Doppler-corrected frequencies</span></dt>
+        <dd>Doppler-corrected receive and transmit frequencies and free-space path loss from a ground station, for the satellite's active SatNOGS transmitters or a frequency you give.</dd>
+      </div>
+      <div class="card tool spotlight" id="tool-satnogs_observations">
+        <dt><a href="#api-mcp_server-satnogs_observations"><code>satnogs_observations</code></a><span class="tool-title">SatNOGS observations</span></dt>
+        <dd>Recent recordings by SatNOGS ground stations, with links to their waterfalls, audio and decoded data.</dd>
+      </div>
+    </dl>
+    <p class="section-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg>Times are ISO 8601 in UTC. The server caches each satellite's orbital elements for two hours to stay within CelesTrak's limits, and results carry a warning when the elements are more than a week from the requested time.</p>
   </section>
 
   <section id="data" class="section" aria-labelledby="data-heading">
@@ -882,14 +1078,40 @@
           </li>
         </ul>
       </article>
+      <article class="card source-card spotlight" id="source-satellite" aria-labelledby="source-satellite-heading">
+        <h3 id="source-satellite-heading"><span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signal"></use></svg></span>Any satellite <code>aero.satellite</code></h3>
+        <ul class="source-list" role="list">
+          <li class="source-item">
+            <a class="source-link" href="https://celestrak.org/NORAD/documentation/gp-data-formats.php" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>celestrak.org</code><span class="sr-only"> documentation for any satellite's orbital elements</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <p>GP orbital elements for every object in orbit in the public catalogue, updated every two hours. Download each update only once.</p>
+            <p class="source-tags"><span class="tag tag-nokey">No key</span><span class="tag tag-rate">Rate-limited</span></p>
+          </li>
+          <li class="source-item">
+            <a class="source-link" href="https://celestrak.org/satcat/satcat-format.php" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>celestrak.org/satcat</code><span class="sr-only"> format documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <p>Catalogue records: object type, status, owner, launch and decay dates, and orbit.</p>
+            <p class="source-tags"><span class="tag tag-nokey">No key</span></p>
+          </li>
+          <li class="source-item">
+            <a class="source-link" href="https://docs.satnogs.org/projects/satnogs-db/en/latest/api.html" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>db.satnogs.org</code><span class="sr-only"> API documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <p>Crowd-sourced radio transmitters with frequencies and modes, and elements for newly launched satellites.</p>
+            <p class="source-tags"><span class="tag tag-community">Community</span><span class="tag tag-nokey">No key</span><span class="tag">CC BY-SA 4.0</span></p>
+          </li>
+          <li class="source-item">
+            <a class="source-link" href="https://docs.satnogs.org/projects/satnogs-network/en/latest/api.html" target="_blank" rel="noopener noreferrer" aria-describedby="new-tab-hint"><code>network.satnogs.org</code><span class="sr-only"> API documentation</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-external"></use></svg></a>
+            <p>Recordings by volunteer ground stations, with waterfalls, audio and decoded data.</p>
+            <p class="source-tags"><span class="tag tag-community">Community</span><span class="tag tag-nokey">No key</span><span class="tag">CC BY-SA 4.0</span></p>
+          </li>
+        </ul>
+      </article>
     </div>
-<pre class="code" tabindex="0" role="region" aria-label="Data client example"><code class="language-python">from aero import esa, iss, isro, nasa
+<pre class="code" tabindex="0" role="region" aria-label="Data client example"><code class="language-python">from aero import esa, iss, isro, nasa, satellite
 
-nasa.NASAClient().apod()                          # Astronomy Picture of the Day, no key
-nasa.NASAClient().image_search(query="artemis")   # NASA Image and Video Library
-esa.ESAClient().neocc_risk_list()                 # NEOCC risk list, pipe-delimited text
-iss.ISSClient().satellite_position()              # ISS state vector over HTTPS
-isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch Library 2</code></pre>
+nasa.NASAClient().apod()                                  # Astronomy Picture of the Day, no key
+nasa.NASAClient().image_search(query="artemis")           # NASA Image and Video Library
+esa.ESAClient().neocc_risk_list()                         # NEOCC risk list, pipe-delimited text
+iss.ISSClient().satellite_position()                      # ISS state vector over HTTPS
+isro.ISROClient().launches(limit=5)                       # Recent ISRO launches, Launch Library 2
+satellite.SatelliteClient().transmitters(norad_id=25544)  # ISS radio transmitters, SatNOGS DB</code></pre>
   </section>
 
   <section id="api" class="section" aria-labelledby="api-heading">
@@ -910,35 +1132,35 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">8 functions</span><span class="sr-only"> in aero.atmosphere</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-atmosphere-temperature">
+            <div class="api-entry" id="api-atmosphere-temperature" data-kind="function">
               <dt><code><span class="api-name">temperature</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the standard temperature (K) at the given geopotential altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-pressure">
+            <div class="api-entry" id="api-atmosphere-pressure" data-kind="function">
               <dt><code><span class="api-name">pressure</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the standard pressure (Pa) at the given geopotential altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-density">
+            <div class="api-entry" id="api-atmosphere-density" data-kind="function">
               <dt><code><span class="api-name">density</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the standard density (kg/m^3) at the given geopotential altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-speed_of_sound">
+            <div class="api-entry" id="api-atmosphere-speed_of_sound" data-kind="function">
               <dt><code><span class="api-name">speed_of_sound</span>(altitude: float) -&gt; float</code></dt>
               <dd>Return the local speed of sound (m/s) at the given altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-dynamic_viscosity">
+            <div class="api-entry" id="api-atmosphere-dynamic_viscosity" data-kind="function">
               <dt><code><span class="api-name">dynamic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the dynamic viscosity of air (Pa*s) at the given altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-kinematic_viscosity">
+            <div class="api-entry" id="api-atmosphere-kinematic_viscosity" data-kind="function">
               <dt><code><span class="api-name">kinematic_viscosity</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the kinematic viscosity of air (m^2/s) at the given altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-geopotential_altitude">
+            <div class="api-entry" id="api-atmosphere-geopotential_altitude" data-kind="function">
               <dt><code><span class="api-name">geopotential_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the geopotential altitude (m) of a geometric altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-atmosphere-geometric_altitude">
+            <div class="api-entry" id="api-atmosphere-geometric_altitude" data-kind="function">
               <dt><code><span class="api-name">geometric_altitude</span>(altitude: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the geometric altitude (m) of a geopotential altitude (m).</dd>
             </div>
@@ -954,27 +1176,27 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">6 functions</span><span class="sr-only"> in aero.aerodynamics</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-aerodynamics-dynamic_pressure">
+            <div class="api-entry" id="api-aerodynamics-dynamic_pressure" data-kind="function">
               <dt><code><span class="api-name">dynamic_pressure</span>(rho: float, velocity: float) -&gt; float</code></dt>
               <dd>Return dynamic pressure q = 1/2 * rho * V^2 (Pa).</dd>
             </div>
-            <div class="api-entry" id="api-aerodynamics-lift">
+            <div class="api-entry" id="api-aerodynamics-lift" data-kind="function">
               <dt><code><span class="api-name">lift</span>(rho: float, velocity: float, area: float, cl: float) -&gt; float</code></dt>
               <dd>Return lift force (N) for given density, velocity, wing area and CL.</dd>
             </div>
-            <div class="api-entry" id="api-aerodynamics-drag">
+            <div class="api-entry" id="api-aerodynamics-drag" data-kind="function">
               <dt><code><span class="api-name">drag</span>(rho: float, velocity: float, area: float, cd: float) -&gt; float</code></dt>
               <dd>Return drag force (N) for given density, velocity, wing area and CD.</dd>
             </div>
-            <div class="api-entry" id="api-aerodynamics-lift_to_drag_ratio">
+            <div class="api-entry" id="api-aerodynamics-lift_to_drag_ratio" data-kind="function">
               <dt><code><span class="api-name">lift_to_drag_ratio</span>(cl: float, cd: float) -&gt; float</code></dt>
               <dd>Return the lift-to-drag ratio L/D for given coefficients.</dd>
             </div>
-            <div class="api-entry" id="api-aerodynamics-mach_number">
+            <div class="api-entry" id="api-aerodynamics-mach_number" data-kind="function">
               <dt><code><span class="api-name">mach_number</span>(velocity: float, altitude: float = 0.0) -&gt; float</code></dt>
               <dd>Return the Mach number for a velocity (m/s) at a given altitude (m).</dd>
             </div>
-            <div class="api-entry" id="api-aerodynamics-reynolds_number">
+            <div class="api-entry" id="api-aerodynamics-reynolds_number" data-kind="function">
               <dt><code><span class="api-name">reynolds_number</span>(rho: float, velocity: float, length: float, dynamic_viscosity: float) -&gt; float</code></dt>
               <dd>Return the Reynolds number Re = rho * V * L / mu.</dd>
             </div>
@@ -990,27 +1212,27 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">6 functions</span><span class="sr-only"> in aero.orbital</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-orbital-orbital_velocity">
+            <div class="api-entry" id="api-orbital-orbital_velocity" data-kind="function">
               <dt><code><span class="api-name">orbital_velocity</span>(mu: float, radius: float, semi_major_axis: float) -&gt; float</code></dt>
               <dd>Return orbital speed (m/s) via the vis-viva equation.</dd>
             </div>
-            <div class="api-entry" id="api-orbital-circular_orbital_velocity">
+            <div class="api-entry" id="api-orbital-circular_orbital_velocity" data-kind="function">
               <dt><code><span class="api-name">circular_orbital_velocity</span>(mu: float, radius: float) -&gt; float</code></dt>
               <dd>Return the speed (m/s) required for a circular orbit of given radius.</dd>
             </div>
-            <div class="api-entry" id="api-orbital-orbital_period">
+            <div class="api-entry" id="api-orbital-orbital_period" data-kind="function">
               <dt><code><span class="api-name">orbital_period</span>(mu: float, semi_major_axis: float) -&gt; float</code></dt>
               <dd>Return the orbital period (s) for a given semi-major axis (m).</dd>
             </div>
-            <div class="api-entry" id="api-orbital-escape_velocity">
+            <div class="api-entry" id="api-orbital-escape_velocity" data-kind="function">
               <dt><code><span class="api-name">escape_velocity</span>(mu: float, radius: float) -&gt; float</code></dt>
               <dd>Return the escape velocity (m/s) at a given radius (m).</dd>
             </div>
-            <div class="api-entry" id="api-orbital-hohmann_delta_v">
+            <div class="api-entry" id="api-orbital-hohmann_delta_v" data-kind="function">
               <dt><code><span class="api-name">hohmann_delta_v</span>(mu: float, initial_radius: float, final_radius: float) -&gt; Tuple[float, float]</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the two burns (m/s) of a Hohmann transfer between circular orbits.</dd>
             </div>
-            <div class="api-entry" id="api-orbital-hohmann_transfer_time">
+            <div class="api-entry" id="api-orbital-hohmann_transfer_time" data-kind="function">
               <dt><code><span class="api-name">hohmann_transfer_time</span>(mu: float, initial_radius: float, final_radius: float) -&gt; float</code> <span class="tag tag-new">New</span></dt>
               <dd>Return the coast time (s) of a Hohmann transfer between circular orbits.</dd>
             </div>
@@ -1026,47 +1248,47 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">11 functions</span><span class="sr-only"> in aero.rocketry</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-rocketry-exhaust_velocity">
+            <div class="api-entry" id="api-rocketry-exhaust_velocity" data-kind="function">
               <dt><code><span class="api-name">exhaust_velocity</span>(specific_impulse: float, g0: float = 9.80665) -&gt; float</code></dt>
               <dd>Return effective exhaust velocity (m/s) for a specific impulse (s).</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-specific_impulse">
+            <div class="api-entry" id="api-rocketry-specific_impulse" data-kind="function">
               <dt><code><span class="api-name">specific_impulse</span>(exhaust_speed: float, g0: float = 9.80665) -&gt; float</code></dt>
               <dd>Return specific impulse (s) for an effective exhaust velocity (m/s).</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-mass_ratio">
+            <div class="api-entry" id="api-rocketry-mass_ratio" data-kind="function">
               <dt><code><span class="api-name">mass_ratio</span>(initial_mass: float, final_mass: float) -&gt; float</code></dt>
               <dd>Return the mass ratio m0 / mf of a rocket or stage.</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-delta_v">
+            <div class="api-entry" id="api-rocketry-delta_v" data-kind="function">
               <dt><code><span class="api-name">delta_v</span>(exhaust_speed: float, initial_mass: float, final_mass: float) -&gt; float</code></dt>
               <dd>Return the ideal delta-v (m/s) from the Tsiolkovsky rocket equation.</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-propellant_mass">
+            <div class="api-entry" id="api-rocketry-propellant_mass" data-kind="function">
               <dt><code><span class="api-name">propellant_mass</span>(exhaust_speed: float, initial_mass: float, required_delta_v: float) -&gt; float</code></dt>
               <dd>Return the propellant mass (kg) needed for required_delta_v (m/s).</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-thrust">
+            <div class="api-entry" id="api-rocketry-thrust" data-kind="function">
               <dt><code><span class="api-name">thrust</span>(mass_flow_rate: float, exhaust_speed: float) -&gt; float</code></dt>
               <dd>Return thrust (N) produced by a mass flow rate (kg/s) of propellant.</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-mass_flow_rate">
+            <div class="api-entry" id="api-rocketry-mass_flow_rate" data-kind="function">
               <dt><code><span class="api-name">mass_flow_rate</span>(thrust_force: float, exhaust_speed: float) -&gt; float</code></dt>
               <dd>Return the propellant mass flow rate (kg/s) for a given thrust (N).</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-burn_time">
+            <div class="api-entry" id="api-rocketry-burn_time" data-kind="function">
               <dt><code><span class="api-name">burn_time</span>(propellant: float, flow_rate: float) -&gt; float</code></dt>
               <dd>Return the burn time (s) for a propellant mass (kg) and flow rate (kg/s).</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-thrust_to_weight_ratio">
+            <div class="api-entry" id="api-rocketry-thrust_to_weight_ratio" data-kind="function">
               <dt><code><span class="api-name">thrust_to_weight_ratio</span>(thrust_force: float, mass: float, gravity: float = 9.80665) -&gt; float</code></dt>
               <dd>Return the (dimensionless) thrust-to-weight ratio of a vehicle.</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-stage_delta_v">
+            <div class="api-entry" id="api-rocketry-stage_delta_v" data-kind="function">
               <dt><code><span class="api-name">stage_delta_v</span>(stages: Sequence[Tuple[float, float, float]], payload_mass: float = 0.0) -&gt; float</code></dt>
               <dd>Return the total ideal delta-v (m/s) of a serially staged rocket.</dd>
             </div>
-            <div class="api-entry" id="api-rocketry-total_delta_v">
+            <div class="api-entry" id="api-rocketry-total_delta_v" data-kind="function">
               <dt><code><span class="api-name">total_delta_v</span>(delta_vs: Iterable[float]) -&gt; float</code></dt>
               <dd>Return the sum of a delta-v budget (m/s), rejecting negative entries.</dd>
             </div>
@@ -1082,33 +1304,81 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">7 functions</span><span class="sr-only"> in aero.navigation</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-navigation-central_angle">
+            <div class="api-entry" id="api-navigation-central_angle" data-kind="function">
               <dt><code><span class="api-name">central_angle</span>(lat1: float, lon1: float, lat2: float, lon2: float) -&gt; float</code></dt>
               <dd>Return the angle (radians) subtended at the center of the sphere.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-great_circle_distance">
+            <div class="api-entry" id="api-navigation-great_circle_distance" data-kind="function">
               <dt><code><span class="api-name">great_circle_distance</span>(lat1: float, lon1: float, lat2: float, lon2: float, radius: float = 6371008.8) -&gt; float</code></dt>
               <dd>Return the shortest surface distance (m) between two positions.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-initial_bearing">
+            <div class="api-entry" id="api-navigation-initial_bearing" data-kind="function">
               <dt><code><span class="api-name">initial_bearing</span>(lat1: float, lon1: float, lat2: float, lon2: float) -&gt; float</code></dt>
               <dd>Return the initial course (degrees from true north) of the shortest path.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-final_bearing">
+            <div class="api-entry" id="api-navigation-final_bearing" data-kind="function">
               <dt><code><span class="api-name">final_bearing</span>(lat1: float, lon1: float, lat2: float, lon2: float) -&gt; float</code></dt>
               <dd>Return the course (degrees from true north) on arrival at the second point.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-destination_point">
+            <div class="api-entry" id="api-navigation-destination_point" data-kind="function">
               <dt><code><span class="api-name">destination_point</span>(lat: float, lon: float, bearing: float, distance: float, radius: float = 6371008.8) -&gt; Tuple[float, float]</code></dt>
               <dd>Return the position reached by travelling along a great circle.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-intermediate_point">
+            <div class="api-entry" id="api-navigation-intermediate_point" data-kind="function">
               <dt><code><span class="api-name">intermediate_point</span>(lat1: float, lon1: float, lat2: float, lon2: float, fraction: float) -&gt; Tuple[float, float]</code></dt>
               <dd>Return the point a given fraction along the shortest path.</dd>
             </div>
-            <div class="api-entry" id="api-navigation-shortest_path">
+            <div class="api-entry" id="api-navigation-shortest_path" data-kind="function">
               <dt><code><span class="api-name">shortest_path</span>(lat1: float, lon1: float, lat2: float, lon2: float, segments: int = 16) -&gt; List[Tuple[float, float]]</code></dt>
               <dd>Return points sampling the shortest path between two positions.</dd>
+            </div>
+          </dl>
+        </details>
+      </article>
+      <article class="api-module" id="api-tracking" aria-labelledby="api-tracking-heading">
+        <div class="api-module-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-radar"></use></svg></span>
+          <h3 id="api-tracking-heading"><code>aero.tracking</code></h3>
+          <p class="api-blurb">SGP4 satellite positions, look angles and pass predictions, Doppler correction and free-space path loss.</p>
+        </div>
+        <details class="api-details">
+          <summary><span class="api-count">9 functions</span><span class="sr-only"> in aero.tracking</span></summary>
+          <dl class="api-list">
+            <div class="api-entry" id="api-tracking-satrec" data-kind="function">
+              <dt><code><span class="api-name">satrec</span>(elements: Union[Mapping[str, Any], str, Sequence[str]]) -&gt; Any</code></dt>
+              <dd>Return an SGP4 satellite model built from orbital elements.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-state_vector" data-kind="function">
+              <dt><code><span class="api-name">state_vector</span>(sat: Any, when: Optional[datetime] = None) -&gt; Tuple[Tuple[float, float, float], Tuple[float, float, float]]</code></dt>
+              <dd>Return the satellite&#x27;s position (m) and velocity (m/s) at when.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-subpoint" data-kind="function">
+              <dt><code><span class="api-name">subpoint</span>(sat: Any, when: Optional[datetime] = None) -&gt; Tuple[float, float, float]</code></dt>
+              <dd>Return the satellite&#x27;s geodetic latitude, longitude and altitude.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-look_angles" data-kind="function">
+              <dt><code><span class="api-name">look_angles</span>(sat: Any, latitude: float, longitude: float, altitude: float = 0.0, when: Optional[datetime] = None) -&gt; Tuple[float, float, float, float]</code></dt>
+              <dd>Return the azimuth, elevation, range and range rate seen by an observer.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-passes" data-kind="function">
+              <dt><code><span class="api-name">passes</span>(sat: Any, latitude: float, longitude: float, altitude: float = 0.0, start: Optional[datetime] = None, duration: float = 86400.0, min_elevation: float = 0.0) -&gt; List[Dict[str, Any]]</code></dt>
+              <dd>Return the passes of a satellite over an observer.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-doppler_shift" data-kind="function">
+              <dt><code><span class="api-name">doppler_shift</span>(frequency: float, range_rate: float) -&gt; float</code></dt>
+              <dd>Return the Doppler shift (Hz) of a signal at frequency (Hz).</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-downlink_frequency" data-kind="function">
+              <dt><code><span class="api-name">downlink_frequency</span>(frequency: float, range_rate: float) -&gt; float</code></dt>
+              <dd>Return the frequency (Hz) to receive a satellite transmitting on frequency.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-uplink_frequency" data-kind="function">
+              <dt><code><span class="api-name">uplink_frequency</span>(frequency: float, range_rate: float) -&gt; float</code></dt>
+              <dd>Return the frequency (Hz) to transmit on so the satellite receives frequency.</dd>
+            </div>
+            <div class="api-entry" id="api-tracking-free_space_path_loss" data-kind="function">
+              <dt><code><span class="api-name">free_space_path_loss</span>(distance: float, frequency: float) -&gt; float</code></dt>
+              <dd>Return the free-space path loss (dB) over distance (m) at frequency (Hz).</dd>
             </div>
           </dl>
         </details>
@@ -1123,51 +1393,51 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">12 methods</span><span class="sr-only"> in aero.nasa</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-nasa-apod">
+            <div class="api-entry" id="api-nasa-apod" data-kind="method">
               <dt><code><span class="api-name">apod</span>(date: Optional[DateLike] = None, start_date: Optional[DateLike] = None, end_date: Optional[DateLike] = None) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return Astronomy Picture of the Day entries from NASA Science.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-mars_rover_photos">
+            <div class="api-entry" id="api-nasa-mars_rover_photos" data-kind="method">
               <dt><code><span class="api-name">mars_rover_photos</span>(rover: str = &#x27;curiosity&#x27;, sol: Optional[int] = None, earth_date: Optional[str] = None, camera: Optional[str] = None, page: Optional[int] = None) -&gt; Any</code> <span class="tag tag-deprecated">Deprecated</span></dt>
               <dd>Return Mars Rover photos for the given rover and sol/earth_date.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-neo_feed">
+            <div class="api-entry" id="api-nasa-neo_feed" data-kind="method">
               <dt><code><span class="api-name">neo_feed</span>(start_date: Optional[str] = None, end_date: Optional[str] = None) -&gt; Any</code></dt>
               <dd>Return near-Earth objects within the given date range (max 7 days).</dd>
             </div>
-            <div class="api-entry" id="api-nasa-neo_lookup">
+            <div class="api-entry" id="api-nasa-neo_lookup" data-kind="method">
               <dt><code><span class="api-name">neo_lookup</span>(asteroid_id: str) -&gt; Any</code></dt>
               <dd>Return details for a specific near-Earth object by its NASA JPL ID.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-donki_notifications">
+            <div class="api-entry" id="api-nasa-donki_notifications" data-kind="method">
               <dt><code><span class="api-name">donki_notifications</span>(start_date: Optional[str] = None, end_date: Optional[str] = None, notification_type: str = &#x27;all&#x27;) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return DONKI space weather notifications from NASA CCMC.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-epic_natural_images">
+            <div class="api-entry" id="api-nasa-epic_natural_images" data-kind="method">
               <dt><code><span class="api-name">epic_natural_images</span>(date: Optional[str] = None) -&gt; Any</code></dt>
               <dd>Return EPIC natural-color Earth images, optionally for a date.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-eonet_events">
+            <div class="api-entry" id="api-nasa-eonet_events" data-kind="method">
               <dt><code><span class="api-name">eonet_events</span>(status: str = &#x27;open&#x27;, limit: Optional[int] = None, days: Optional[int] = None, category: Optional[str] = None) -&gt; Any</code> <span class="tag tag-new">New</span></dt>
               <dd>Return natural events (wildfires, storms, volcanoes...) from EONET.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-image_search">
+            <div class="api-entry" id="api-nasa-image_search" data-kind="method">
               <dt><code><span class="api-name">image_search</span>(query: Optional[str] = None, media_type: Optional[str] = None, year_start: Optional[int] = None, year_end: Optional[int] = None, page: Optional[int] = None, page_size: Optional[int] = None) -&gt; Any</code> <span class="tag tag-new">New</span></dt>
               <dd>Search the NASA Image and Video Library (images.nasa.gov).</dd>
             </div>
-            <div class="api-entry" id="api-nasa-insight_weather">
+            <div class="api-entry" id="api-nasa-insight_weather" data-kind="method">
               <dt><code><span class="api-name">insight_weather</span>() -&gt; Any</code> <span class="tag tag-archival">Archival</span></dt>
               <dd>Return the InSight Mars weather feed.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-techport_projects">
+            <div class="api-entry" id="api-nasa-techport_projects" data-kind="method">
               <dt><code><span class="api-name">techport_projects</span>(updated_since: str) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return IDs of TechPort projects updated since a date.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-techport_project">
+            <div class="api-entry" id="api-nasa-techport_project" data-kind="method">
               <dt><code><span class="api-name">techport_project</span>(project_id: int) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return details for a specific NASA TechPort project.</dd>
             </div>
-            <div class="api-entry" id="api-nasa-exoplanets">
+            <div class="api-entry" id="api-nasa-exoplanets" data-kind="method">
               <dt><code><span class="api-name">exoplanets</span>(query: str = &#x27;select * from ps&#x27;, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Query NASA&#x27;s Exoplanet Archive using the TAP ADQL/SQL-like syntax.</dd>
             </div>
@@ -1184,27 +1454,27 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">6 methods</span><span class="sr-only"> in aero.esa</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-esa-open_data_search">
+            <div class="api-entry" id="api-esa-open_data_search" data-kind="method">
               <dt><code><span class="api-name">open_data_search</span>(query: str = &#x27;&#x27;, rows: Optional[int] = None) -&gt; Any</code> <span class="tag tag-deprecated">Deprecated</span></dt>
               <dd>Search data.esa.int with a CKAN-style package_search request.</dd>
             </div>
-            <div class="api-entry" id="api-esa-open_data_dataset">
+            <div class="api-entry" id="api-esa-open_data_dataset" data-kind="method">
               <dt><code><span class="api-name">open_data_dataset</span>(dataset_id: str) -&gt; Any</code> <span class="tag tag-deprecated">Deprecated</span></dt>
               <dd>Fetch data.esa.int metadata with a CKAN-style package_show request.</dd>
             </div>
-            <div class="api-entry" id="api-esa-copernicus_products">
+            <div class="api-entry" id="api-esa-copernicus_products" data-kind="method">
               <dt><code><span class="api-name">copernicus_products</span>(collection: Optional[str] = None, filter_: Optional[str] = None, top: Optional[int] = None, orderby: Optional[str] = None) -&gt; Any</code></dt>
               <dd>Search Copernicus Sentinel satellite products.</dd>
             </div>
-            <div class="api-entry" id="api-esa-gaia_query">
+            <div class="api-entry" id="api-esa-gaia_query" data-kind="method">
               <dt><code><span class="api-name">gaia_query</span>(query: str = &#x27;select top 10 * from gaiadr3.gaia_source&#x27;, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Query the Gaia star catalogue archive using ADQL.</dd>
             </div>
-            <div class="api-entry" id="api-esa-neocc_risk_list">
+            <div class="api-entry" id="api-esa-neocc_risk_list" data-kind="method">
               <dt><code><span class="api-name">neocc_risk_list</span>() -&gt; str</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return ESA NEOCC&#x27;s current near-Earth object risk list.</dd>
             </div>
-            <div class="api-entry" id="api-esa-neocc_query">
+            <div class="api-entry" id="api-esa-neocc_query" data-kind="method">
               <dt><code><span class="api-name">neocc_query</span>(query: str, fmt: str = &#x27;json&#x27;) -&gt; Any</code> <span class="tag tag-new">New</span></dt>
               <dd>Run an ADQL query on the ESA NEOCC TAP server.</dd>
             </div>
@@ -1221,31 +1491,31 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">7 methods</span><span class="sr-only"> in aero.iss</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-iss-current_location">
+            <div class="api-entry" id="api-iss-current_location" data-kind="method">
               <dt><code><span class="api-name">current_location</span>() -&gt; Any</code> <span class="tag tag-http">HTTP only</span></dt>
               <dd>Return the ISS&#x27;s current latitude/longitude from Open Notify.</dd>
             </div>
-            <div class="api-entry" id="api-iss-people_in_space">
+            <div class="api-entry" id="api-iss-people_in_space" data-kind="method">
               <dt><code><span class="api-name">people_in_space</span>() -&gt; Any</code> <span class="tag tag-http">HTTP only</span></dt>
               <dd>Return the people currently in space and their spacecraft.</dd>
             </div>
-            <div class="api-entry" id="api-iss-satellite_position">
+            <div class="api-entry" id="api-iss-satellite_position" data-kind="method">
               <dt><code><span class="api-name">satellite_position</span>(norad_id: int = 25544, units: Optional[str] = None) -&gt; Any</code></dt>
               <dd>Return the current state vector for a tracked satellite.</dd>
             </div>
-            <div class="api-entry" id="api-iss-satellite_positions">
+            <div class="api-entry" id="api-iss-satellite_positions" data-kind="method">
               <dt><code><span class="api-name">satellite_positions</span>(timestamps: Iterable[Union[int, str]], norad_id: int = 25544, units: Optional[str] = None) -&gt; Any</code></dt>
               <dd>Return state vectors for up to 10 Unix timestamps.</dd>
             </div>
-            <div class="api-entry" id="api-iss-tle">
+            <div class="api-entry" id="api-iss-tle" data-kind="method">
               <dt><code><span class="api-name">tle</span>(norad_id: int = 25544) -&gt; Any</code></dt>
               <dd>Return the latest two-line element set for a tracked satellite.</dd>
             </div>
-            <div class="api-entry" id="api-iss-celestrak_elements">
+            <div class="api-entry" id="api-iss-celestrak_elements" data-kind="method">
               <dt><code><span class="api-name">celestrak_elements</span>(norad_id: Optional[int] = 25544, group: Optional[str] = None, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Return orbital elements from CelesTrak&#x27;s GP service.</dd>
             </div>
-            <div class="api-entry" id="api-iss-station_elements">
+            <div class="api-entry" id="api-iss-station_elements" data-kind="method">
               <dt><code><span class="api-name">station_elements</span>(fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Return orbital elements for CelesTrak&#x27;s stations group.</dd>
             </div>
@@ -1262,37 +1532,127 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
         <details class="api-details">
           <summary><span class="api-count">8 methods</span><span class="sr-only"> in aero.isro</span></summary>
           <dl class="api-list">
-            <div class="api-entry" id="api-isro-spacecrafts">
+            <div class="api-entry" id="api-isro-spacecrafts" data-kind="method">
               <dt><code><span class="api-name">spacecrafts</span>() -&gt; Any</code></dt>
               <dd>Return the catalogue of ISRO spacecraft and satellites.</dd>
             </div>
-            <div class="api-entry" id="api-isro-launchers">
+            <div class="api-entry" id="api-isro-launchers" data-kind="method">
               <dt><code><span class="api-name">launchers</span>() -&gt; Any</code></dt>
               <dd>Return the catalogue of ISRO launch vehicles (SLV, PSLV, GSLV...).</dd>
             </div>
-            <div class="api-entry" id="api-isro-customer_satellites">
+            <div class="api-entry" id="api-isro-customer_satellites" data-kind="method">
               <dt><code><span class="api-name">customer_satellites</span>() -&gt; Any</code></dt>
               <dd>Return foreign customer satellites launched by ISRO.</dd>
             </div>
-            <div class="api-entry" id="api-isro-centres">
+            <div class="api-entry" id="api-isro-centres" data-kind="method">
               <dt><code><span class="api-name">centres</span>() -&gt; Any</code></dt>
               <dd>Return ISRO centres and units with their locations.</dd>
             </div>
-            <div class="api-entry" id="api-isro-launches">
+            <div class="api-entry" id="api-isro-launches" data-kind="method">
               <dt><code><span class="api-name">launches</span>(upcoming: bool = False, search: Optional[str] = None, limit: Optional[int] = None, offset: Optional[int] = None) -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return ISRO launches from Launch Library 2.</dd>
             </div>
-            <div class="api-entry" id="api-isro-agency">
+            <div class="api-entry" id="api-isro-agency" data-kind="method">
               <dt><code><span class="api-name">agency</span>() -&gt; Any</code> <span class="tag tag-updated">Updated</span></dt>
               <dd>Return Launch Library 2 agency metadata for ISRO.</dd>
             </div>
-            <div class="api-entry" id="api-isro-celestrak_elements">
+            <div class="api-entry" id="api-isro-celestrak_elements" data-kind="method">
               <dt><code><span class="api-name">celestrak_elements</span>(norad_id: Optional[int] = None, group: Optional[str] = None, name: Optional[str] = None, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Return orbital elements for ISRO spacecraft from CelesTrak&#x27;s GP service.</dd>
             </div>
-            <div class="api-entry" id="api-isro-navic_elements">
+            <div class="api-entry" id="api-isro-navic_elements" data-kind="method">
               <dt><code><span class="api-name">navic_elements</span>(fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
               <dd>Return orbital elements for the NavIC (IRNSS) constellation.</dd>
+            </div>
+          </dl>
+        </details>
+      </article>
+      <article class="api-module" id="api-satellite" aria-labelledby="api-satellite-heading">
+        <div class="api-module-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-signal"></use></svg></span>
+          <h3 id="api-satellite-heading"><code>aero.satellite</code></h3>
+          <p class="api-blurb">Orbital elements and the satellite catalogue from CelesTrak, radio transmitters and ground station observations from SatNOGS, for any satellite.</p>
+          <p class="api-client"><code>SatelliteClient(session: Optional[requests.Session] = None, timeout: float = 30)</code> raises <code>SatelliteAPIError</code></p>
+        </div>
+        <details class="api-details">
+          <summary><span class="api-count">6 methods</span><span class="sr-only"> in aero.satellite</span></summary>
+          <dl class="api-list">
+            <div class="api-entry" id="api-satellite-elements" data-kind="method">
+              <dt><code><span class="api-name">elements</span>(norad_id: Optional[int] = None, intdes: Optional[str] = None, group: Optional[str] = None, name: Optional[str] = None, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
+              <dd>Return current orbital elements from CelesTrak&#x27;s GP service.</dd>
+            </div>
+            <div class="api-entry" id="api-satellite-satcat" data-kind="method">
+              <dt><code><span class="api-name">satcat</span>(norad_id: Optional[int] = None, intdes: Optional[str] = None, group: Optional[str] = None, name: Optional[str] = None, payloads: bool = False, on_orbit: bool = False, active: bool = False, max_results: Optional[int] = None, fmt: str = &#x27;json&#x27;) -&gt; Any</code></dt>
+              <dd>Return satellite catalogue (SATCAT) records from CelesTrak.</dd>
+            </div>
+            <div class="api-entry" id="api-satellite-satnogs_satellites" data-kind="method">
+              <dt><code><span class="api-name">satnogs_satellites</span>(norad_id: Optional[int] = None) -&gt; Any</code></dt>
+              <dd>Return satellites from SatNOGS DB, optionally only norad_id.</dd>
+            </div>
+            <div class="api-entry" id="api-satellite-transmitters" data-kind="method">
+              <dt><code><span class="api-name">transmitters</span>(norad_id: Optional[int] = None, alive: Optional[bool] = None) -&gt; Any</code></dt>
+              <dd>Return radio transmitters from SatNOGS DB, optionally for one norad_id.</dd>
+            </div>
+            <div class="api-entry" id="api-satellite-satnogs_tle" data-kind="method">
+              <dt><code><span class="api-name">satnogs_tle</span>(norad_id: Optional[int] = None) -&gt; Any</code></dt>
+              <dd>Return the latest two-line elements in SatNOGS DB, optionally for one norad_id.</dd>
+            </div>
+            <div class="api-entry" id="api-satellite-observations" data-kind="method">
+              <dt><code><span class="api-name">observations</span>(norad_id: Optional[int] = None, status: Optional[str] = None, ground_station: Optional[int] = None, start: Optional[Union[str, datetime]] = None, end: Optional[Union[str, datetime]] = None) -&gt; Any</code></dt>
+              <dd>Return observations from the SatNOGS Network.</dd>
+            </div>
+          </dl>
+        </details>
+      </article>
+      <article class="api-module" id="api-mcp_server" aria-labelledby="api-mcp_server-heading">
+        <div class="api-module-head">
+          <span class="icon-badge"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg></span>
+          <h3 id="api-mcp_server-heading"><code>aero.mcp_server</code></h3>
+          <p class="api-blurb">Model Context Protocol server with eight read-only satellite tools for AI assistants.</p>
+          <p class="api-client"><code>SatelliteTools(client: Optional[SatelliteClient] = None, cache_ttl: float = 7200.0)</code></p>
+        </div>
+        <details class="api-details">
+          <summary><span class="api-count">8 methods, 2 functions</span><span class="sr-only"> in aero.mcp_server</span></summary>
+          <dl class="api-list">
+            <div class="api-entry" id="api-mcp_server-search_satellites" data-kind="method">
+              <dt><code><span class="api-name">search_satellites</span>(query: str, limit: int = 10) -&gt; Dict[str, Any]</code></dt>
+              <dd>Find satellites with current orbital elements by name, catalogue number or designator.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-satellite_info" data-kind="method">
+              <dt><code><span class="api-name">satellite_info</span>(norad_id: int) -&gt; Dict[str, Any]</code></dt>
+              <dd>Look up a satellite&#x27;s catalogue record and its SatNOGS DB entry.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-orbital_elements" data-kind="method">
+              <dt><code><span class="api-name">orbital_elements</span>(norad_id: int) -&gt; Dict[str, Any]</code></dt>
+              <dd>Return a satellite&#x27;s current orbital elements and the orbit they describe.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-satellite_position" data-kind="method">
+              <dt><code><span class="api-name">satellite_position</span>(norad_id: int, time: Optional[str] = None, observer_latitude: Optional[float] = None, observer_longitude: Optional[float] = None, observer_altitude: float = 0.0) -&gt; Dict[str, Any]</code></dt>
+              <dd>Return where a satellite is: the point beneath it, its altitude and speed.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-predict_passes" data-kind="method">
+              <dt><code><span class="api-name">predict_passes</span>(norad_id: int, latitude: float, longitude: float, altitude: float = 0.0, hours: float = 24.0, min_elevation: float = 10.0, start: Optional[str] = None, max_passes: int = 20) -&gt; Dict[str, Any]</code></dt>
+              <dd>Predict when a satellite passes over a ground station.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-radio_transmitters" data-kind="method">
+              <dt><code><span class="api-name">radio_transmitters</span>(norad_id: int, active_only: bool = True) -&gt; Dict[str, Any]</code></dt>
+              <dd>List a satellite&#x27;s radio transmitters, transceivers and transponders from SatNOGS DB.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-doppler_frequencies" data-kind="method">
+              <dt><code><span class="api-name">doppler_frequencies</span>(norad_id: int, latitude: float, longitude: float, altitude: float = 0.0, time: Optional[str] = None, frequency_hz: Optional[float] = None) -&gt; Dict[str, Any]</code></dt>
+              <dd>Work out Doppler-corrected frequencies for listening to and transmitting to a satellite.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-satnogs_observations" data-kind="method">
+              <dt><code><span class="api-name">satnogs_observations</span>(norad_id: int, status: str = &#x27;good&#x27;, limit: int = 10) -&gt; Dict[str, Any]</code></dt>
+              <dd>Find recordings of a satellite made by SatNOGS ground stations.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-create_server" data-kind="function">
+              <dt><code><span class="api-name">create_server</span>(tools: Optional[SatelliteTools] = None) -&gt; Any</code></dt>
+              <dd>Return an MCP server (an mcp.server.MCPServer) that serves the satellite tools.</dd>
+            </div>
+            <div class="api-entry" id="api-mcp_server-main" data-kind="function">
+              <dt><code><span class="api-name">main</span>(argv: Optional[Sequence[str]] = None) -&gt; None</code></dt>
+              <dd>Run the satellite MCP server; this is the aero-mcp command.</dd>
             </div>
           </dl>
         </details>
@@ -1305,18 +1665,22 @@ isro.ISROClient().launches(limit=5)               # Recent ISRO launches, Launch
     <div class="section-head">
       <p class="kicker">Get started</p>
       <h2 id="install-heading"><svg class="icon heading-icon" aria-hidden="true" focusable="false"><use href="#icon-download"></use></svg>Install &amp; use</h2>
-      <p class="section-intro">aero needs Python 3.11 or newer and <code>requests</code> 2.33 or newer. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project.</p>
+      <p class="section-intro">aero needs Python 3.11 or newer and <code>requests</code> 2.33 or newer. Install it straight from GitHub; the <code>aero</code> name on PyPI belongs to an unrelated project. Satellite tracking and the MCP server need the optional <code>satellite</code> or <code>mcp</code> extra.</p>
     </div>
     <ol class="steps" role="list">
       <li class="step">
         <h3><span class="step-number" aria-hidden="true">1</span>Install from GitHub</h3>
-<pre class="code" tabindex="0" role="region" aria-label="Install from GitHub"><code class="language-shell">pip install git+https://github.com/charles2ke/aero.git</code></pre>
+<pre class="code" tabindex="0" role="region" aria-label="Install from GitHub"><code class="language-shell">pip install git+https://github.com/charles2ke/aero.git
+
+# Optional: SGP4 satellite tracking, or tracking plus the MCP server
+pip install "aero[satellite] @ git+https://github.com/charles2ke/aero.git"
+pip install "aero[mcp] @ git+https://github.com/charles2ke/aero.git"</code></pre>
       </li>
       <li class="step">
         <h3><span class="step-number" aria-hidden="true">2</span>Or work from a clone</h3>
 <pre class="code" tabindex="0" role="region" aria-label="Install from a clone"><code class="language-shell">git clone https://github.com/charles2ke/aero.git
 cd aero
-pip install -e .</code></pre>
+pip install -e .         # or: pip install -e ".[mcp]"</code></pre>
       </li>
       <li class="step">
         <h3><span class="step-number" aria-hidden="true">3</span>Calculate</h3>

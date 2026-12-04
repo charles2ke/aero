@@ -34,10 +34,13 @@ MODULES = [
     ("orbital", "Two-body orbital velocity, period, escape velocity and Hohmann transfers.", "orbit"),
     ("rocketry", "Rocket equation, propellant sizing, thrust and staging.", "rocket"),
     ("navigation", "Great-circle distance, bearings and waypoints.", "compass"),
+    ("tracking", "SGP4 satellite positions, look angles and pass predictions, Doppler correction and free-space path loss.", "radar"),
     ("nasa", "NASA Open APIs, APOD, DONKI space weather, EONET, the Image Library, TechPort and the Exoplanet Archive.", "planet"),
     ("esa", "Copernicus Sentinel products, the Gaia Archive and NEOCC near-Earth object data.", "satellite"),
     ("iss", "ISS state vectors, TLEs, CelesTrak elements and Open Notify crew data.", "station"),
     ("isro", "ISRO catalogues, Launch Library 2 launches and NavIC elements.", "globe"),
+    ("satellite", "Orbital elements and the satellite catalogue from CelesTrak, radio transmitters and ground station observations from SatNOGS, for any satellite.", "signal"),
+    ("mcp_server", "Model Context Protocol server with eight read-only satellite tools for AI assistants.", "chat"),
 ]
 
 # Status badges for new entries and entries whose upstream service changed recently.
@@ -94,10 +97,11 @@ def _summary(obj):
 
 
 def public_entries(module):
-    """Return the client class (if any) and ``(name, signature, summary)`` rows.
+    """Return the client class (if any) and ``(name, signature, summary, kind)`` rows.
 
     Calculation modules expose functions; data modules expose one client
-    class whose public methods are listed instead. Exceptions are skipped.
+    class whose public methods are listed, along with any public functions.
+    ``kind`` is ``"method"`` or ``"function"``. Exceptions are skipped.
     """
     entries = []
     client = None
@@ -105,14 +109,24 @@ def public_entries(module):
         if name.startswith("_") or getattr(obj, "__module__", None) != module.__name__:
             continue
         if inspect.isfunction(obj):
-            entries.append((name, _signature(obj), _summary(obj)))
+            entries.append((name, _signature(obj), _summary(obj), "function"))
         elif inspect.isclass(obj) and not issubclass(obj, Exception):
             client = obj
             for method_name, method in vars(obj).items():
                 if method_name.startswith("_") or not inspect.isfunction(method):
                     continue
-                entries.append((method_name, _signature(method, True), _summary(method)))
+                entries.append((method_name, _signature(method, True), _summary(method), "method"))
     return client, entries
+
+
+def count_text(entries):
+    """Return the entry count shown on the page, such as ``"8 methods, 2 functions"``."""
+    parts = []
+    for kind in ("method", "function"):
+        total = sum(1 for entry in entries if entry[3] == kind)
+        if total:
+            parts.append(f"{total} {kind}{'' if total == 1 else 's'}")
+    return ", ".join(parts)
 
 
 def render():
@@ -124,8 +138,7 @@ def render():
             n for n, o in vars(module).items()
             if inspect.isclass(o) and issubclass(o, Exception) and o.__module__ == module.__name__
         ]
-        noun = "method" if client else "function"
-        count = f"{len(entries)} {noun}{'' if len(entries) == 1 else 's'}"
+        count = count_text(entries)
         lines += [
             f'<article class="api-module" id="api-{name}" aria-labelledby="api-{name}-heading">',
             '  <div class="api-module-head">',
@@ -147,11 +160,11 @@ def render():
             f'<span class="sr-only"> in aero.{name}</span></summary>',
             '    <dl class="api-list">',
         ]
-        for entry, signature, summary in entries:
+        for entry, signature, summary, kind in entries:
             tag = TAGS.get(f"{name}.{entry}")
             badge = f' <span class="tag tag-{tag[0]}">{tag[1]}</span>' if tag else ""
             lines += [
-                f'      <div class="api-entry" id="api-{name}-{entry}">',
+                f'      <div class="api-entry" id="api-{name}-{entry}" data-kind="{kind}">',
                 f'        <dt><code><span class="api-name">{html.escape(entry)}</span>'
                 f'{html.escape(signature)}</code>{badge}</dt>',
                 f'        <dd>{html.escape(summary)}</dd>',
