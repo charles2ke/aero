@@ -6,6 +6,9 @@ The data client is mocked so the tests run offline and deterministically.
 import importlib.util
 import subprocess
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, call
@@ -213,6 +216,40 @@ def test_elements_are_fetched_again_after_the_cache_expires():
     tools.orbital_elements(25544)
 
     assert client.elements.call_count == 2
+
+
+def test_concurrent_element_lookups_share_a_fetch():
+    client = _client()
+    entered_fetch = threading.Event()
+    release_fetch = threading.Event()
+
+    def fetch(**kwargs):
+        entered_fetch.set()
+        release_fetch.wait()
+        return [ISS_OMM]
+
+    client.elements.side_effect = fetch
+    tools = mcp_server.SatelliteTools(client)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(tools._elements, 25544)
+        assert entered_fetch.wait(timeout=2)
+        second_started = threading.Event()
+
+        def lookup():
+            second_started.set()
+            return tools._elements(25544)
+
+        second = pool.submit(lookup)
+        try:
+            assert second_started.wait(timeout=2)
+            time.sleep(0.05)
+            assert client.elements.call_count == 1
+        finally:
+            release_fetch.set()
+        assert first.result(timeout=2)["elements"] == second.result(timeout=2)["elements"]
+
+    assert client.elements.call_count == 1
 
 
 def test_satellite_info_combines_catalogue_and_satnogs():

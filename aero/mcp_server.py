@@ -34,6 +34,7 @@ import re
 import threading
 import time as _time
 import typing
+from concurrent.futures import Future
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Any, Dict, List, Optional, Sequence, Tuple
 
@@ -361,6 +362,7 @@ class SatelliteTools:
         self.client = client if client is not None else SatelliteClient()
         self.cache_ttl = cache_ttl
         self._cache: Dict[int, Tuple[float, Dict[str, Any]]] = {}
+        self._in_flight: Dict[int, Future[Dict[str, Any]]] = {}
         self._lock = threading.Lock()
 
     # -- orbital elements, cached because CelesTrak limits repeat downloads --
@@ -402,10 +404,28 @@ class SatelliteTools:
         norad_id = _norad(norad_id)
         with self._lock:
             cached = self._cache.get(norad_id)
-        if cached is not None and _time.monotonic() - cached[0] < self.cache_ttl:
-            return norad_id, cached[1]
-        entry = self._fetch_elements(norad_id)
-        self._remember(norad_id, entry)
+            if cached is not None and _time.monotonic() - cached[0] < self.cache_ttl:
+                return norad_id, cached[1]
+            future = self._in_flight.get(norad_id)
+            if future is None:
+                future = Future()
+                self._in_flight[norad_id] = future
+                fetch = True
+            else:
+                fetch = False
+        if not fetch:
+            return norad_id, future.result()
+        try:
+            entry = self._fetch_elements(norad_id)
+        except BaseException as exc:
+            with self._lock:
+                del self._in_flight[norad_id]
+            future.set_exception(exc)
+            raise
+        with self._lock:
+            self._cache[norad_id] = (_time.monotonic(), entry)
+            del self._in_flight[norad_id]
+        future.set_result(entry)
         return norad_id, entry
 
     def _model(self, norad_id: Any) -> Tuple[int, Dict[str, Any], Any]:
